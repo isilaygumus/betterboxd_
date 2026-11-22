@@ -1,3 +1,5 @@
+# Google Drive Linki: https://drive.google.com/drive/folders/1E0VSMYm70SKKY5yhSfuC2n-smSPyk786?usp=sharing
+
 # betterboxd
 
 Letterboxd'den ilham alarak geliştirdiğimiz bir film sitesi. Filmlere göz atıp puanlarını görebileceğin, ileride yorum yazıp kendi listelerini oluşturabileceğin bir platform olmasını hedefliyoruz.
