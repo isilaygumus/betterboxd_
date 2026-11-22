@@ -57,6 +57,16 @@
                     </ul>
                 </div>
                 }
+
+                @* Her sayfada görünen arama kutusu: /Search?q=... sayfasına gider *@
+                <form class="ust-arama d-flex gap-2 ms-auto" method="get" action="~/Search">
+                    <div class="position-relative">
+                        <input type="text" name="q" id="arama-kutusu" class="form-control form-control-sm" placeholder="Film ara..." value="@Context.Request.Query["q"]" autocomplete="off" />
+                        @* Yazarken çıkan öneriler buraya gelir (site.js doldurur) *@
+                        <div id="arama-onerileri" class="arama-onerileri d-none"></div>
+                    </div>
+                    <button type="submit" class="btn btn-yesil btn-sm">Ara</button>
+                </form>
             </div>
         </nav>
     </header>

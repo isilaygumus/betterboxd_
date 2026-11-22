@@ -1,0 +1,30 @@
+@page
+@model SearchModel
+@{
+    ViewData["Title"] = "Arama";
+}
+
+<div class="text-light">
+    @if (string.IsNullOrWhiteSpace(Model.Q))
+    {
+        <p>Aramak için üstteki kutuya bir film veya yönetmen adı yaz.</p>
+    }
+    else
+    {
+        <h2 class="h5 mb-3">"@Model.Q" için @Model.Results.Count sonuç bulundu</h2>
+
+        @if (Model.Results.Count == 0)
+        {
+            <p>Eşleşen film yok.</p>
+        }
+
+        <div class="row g-3">
+            @foreach (var film in Model.Results)
+            {
+                <div class="col-4 col-md-3 col-lg-2">
+                    <partial name="_FilmKarti" model="film" />
+                </div>
+            }
+        </div>
+    }
+</div>

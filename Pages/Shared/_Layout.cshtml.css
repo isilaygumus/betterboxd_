@@ -78,3 +78,26 @@ button.accept-policy {
     .ust-menu ::deep .nav-link:hover {
         color: #fff;
     }
+
+/* Üst çubuktaki arama kutusu (her sayfada) */
+.ust-arama .form-control {
+    width: 180px;
+    background-color: #2c3440;
+    border: none;
+    color: #fff;
+}
+
+    .ust-arama .form-control::placeholder {
+        color: #9ab;
+    }
+
+.ust-arama .btn-yesil {
+    background-color: #00c030;
+    color: #fff;
+    font-weight: bold;
+}
+
+    .ust-arama .btn-yesil:hover {
+        background-color: #00a028;
+        color: #fff;
+    }
