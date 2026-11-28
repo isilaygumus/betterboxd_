@@ -15,7 +15,7 @@ public class MoviesController : ControllerBase
 
     public MoviesController(BetterboxdContext context) => _context = context;
 
-    // Movie -> MovieDto dönüşümü tek yerde dursun
+    
     private static readonly Expression<Func<Movie, MovieDto>> ToDto = m => new MovieDto
     {
         Id = m.Id,
@@ -36,8 +36,7 @@ public class MoviesController : ControllerBase
         if (genreId.HasValue)
             query = query.Where(m => m.GenreId == genreId.Value);
 
-        // ARAMA: ?search= filtresi burada, genreId'den hemen sonra eklenecek
-        // (üçüncü kişinin görevi)
+        
 
         return await query.OrderBy(m => m.Id).Select(ToDto).ToListAsync();
     }
