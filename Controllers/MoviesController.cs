@@ -4,6 +4,7 @@ using betterboxd_web.Models;
 using betterboxd_web.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace betterboxd_web.Controllers;
 
@@ -53,7 +54,7 @@ public class MoviesController : ControllerBase
         return movie is null ? NotFound() : movie;
     }
     // POST /api/movies
-    // TODO: [Authorize(Roles = "Admin")] (JWT hazır olunca)
+    [Authorize(Policy = "ApiAdmin")]
     [HttpPost]
     public async Task<ActionResult<MovieDto>> Create(MovieSaveDto dto)
     {
@@ -81,7 +82,7 @@ public class MoviesController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = movie.Id }, created);
     }
     // PUT /api/movies/5
-    // TODO: [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "ApiAdmin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, MovieSaveDto dto)
     {
@@ -103,7 +104,7 @@ public class MoviesController : ControllerBase
     }
 
     // DELETE /api/movies/5
-    // TODO: [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "ApiAdmin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

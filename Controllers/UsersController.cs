@@ -1,6 +1,11 @@
-﻿using betterboxd_web.Data;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+using betterboxd_web.Data;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
@@ -11,8 +16,12 @@ namespace betterboxd_web.Controllers;
 public class UsersController : ControllerBase
     {
     private readonly UserManager<IdentityUser> _userManager;
-    public UsersController(UserManager<IdentityUser> userManager)
-        => _userManager = userManager;
+    private readonly IConfiguration _config;
+    public UsersController(UserManager<IdentityUser> userManager, IConfiguration config)
+    {
+        _userManager = userManager;
+        _config = config;
+    }
 
     public record RegisterDto(string Username, string Email, string Password);
     public record LoginDto(string Email, string Password);
@@ -26,6 +35,9 @@ public class UsersController : ControllerBase
         {
             return BadRequest(result.Errors.Select(e => e.Description));
         }
+
+        await _userManager.AddToRoleAsync(user, "User");
+
         return Ok(new { user.Id, user.UserName, user.Email });
     }
 
@@ -36,7 +48,44 @@ public class UsersController : ControllerBase
         if (user == null || !await _userManager.CheckPasswordAsync(user, dto.Password))
             return Unauthorized("E-posta veya şifre hatalı");
 
-        return Ok(new { user.Id, user.UserName, user.Email });
+        var roles = await _userManager.GetRolesAsync(user);
+        var (token, expires) = CreateToken(user, roles);
+
+        return Ok(new { token, expires, user.Id, user.UserName, user.Email, roles });
+    }
+
+    [Authorize(Policy = "ApiUser")]
+    [HttpGet("me")]
+    public IActionResult Me() => Ok(new
+    {
+        Id = User.FindFirstValue(ClaimTypes.NameIdentifier),
+        UserName = User.Identity!.Name,
+        Roles = User.FindAll(ClaimTypes.Role).Select(c => c.Value)
+    });
+
+    private(string Token, DateTime Expires) CreateToken(IdentityUser user, IList<string> roles)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, user.Id),
+            new(ClaimTypes.Name, user.UserName!),
+            new(ClaimTypes.Email, user.Email ?? ""),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+        };
+        claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r)));
+
+        var jwt = _config.GetSection("Jwt");
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt["Key"]!));
+        var expires = DateTime.UtcNow.AddMinutes(jwt.GetValue<int>("ExpireMinutes"));
+
+        var token = new JwtSecurityToken(
+            issuer: jwt["Issuer"],
+            audience: jwt["Audience"],
+            claims: claims,
+            expires: expires,
+            signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+
+        return (new JwtSecurityTokenHandler().WriteToken(token), expires);
     }
 
 }
