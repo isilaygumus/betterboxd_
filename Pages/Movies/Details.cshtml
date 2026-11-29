@@ -6,6 +6,10 @@
 }
 <div class="text-light">
 <a asp-page="/Index" class="text-decoration-none mb-3 d-inline-block">← Ana sayfaya dön</a>
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success" role="status">@Model.Message</div>
+    }
 
 <div class="row g-4">
     <!-- Afiş -->
@@ -39,6 +43,10 @@
                 <span class="@(i <= stars ? "text-success" : "text-secondary")">★</span>
             }
             <span class="fs-6 ms-2">@Model.Movie.Rating.ToString("0.0") / 5</span>
+                @if (Model.Reviews.Any())
+                {
+                    <span class="fs-6 ms-2 text-secondary">(@Model.Reviews.Count yorum ortalaması)</span>
+                }
         </div>
 
         <dl class="row mb-4">
@@ -55,9 +63,93 @@
             <dd class="col-sm-9">@Model.Movie.AddedDate.ToLocalTime().ToString("dd.MM.yyyy")</dd>
         </dl>
 
-        <!-- Yorumlar: Reviews hazır olunca burası doldurulacak -->
-        <h2 class="h6 text-uppercase text-secondary">Yorumlar</h2>
-        <p class="text-white-50">Yorumlar yakında.</p>
+        <!-- Yorumlar -->
+        <hr class="my-4" /> 
+        <h2 class="h6 text-uppercase text-secondary mb-3">Yorumlar (@Model.Reviews.Count)</h2>
+        @if (!Model.IsLoggedIn)
+    {
+        <p class="text-white-50">
+            Yorum yapmak için <a asp-page="/Account/Login">giriş yap</a>
+            ya da <a asp-page="/Account/Signup">kayıt ol</a>.
+        </p>
+    }
+    else if (Model.MyReview is null)
+    {
+        <form method="post" asp-page-handler="AddReview" asp-route-id="@Model.Movie.Id" class="mb-4" style="max-width:640px;">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.RatingHalves" class="form-label">Puanın</label>
+                <select asp-for="Input.RatingHalves" class="form-select" style="max-width:200px;">
+                    <option value="">Puan seç</option>
+                    @for (int i = 1; i <= 10; i++)
+                    {
+                        <option value="@i" selected="@(Model.Input.RatingHalves == i)">@((i / 2m).ToString("0.#")) ★</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.RatingHalves" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Comment" class="form-label">Yorumun (isteğe bağlı)</label>
+                <textarea asp-for="Input.Comment" id="commentBox" class="form-control" rows="4" maxlength="1000"></textarea>
+                <div class="d-flex justify-content-between">
+                    <span asp-validation-for="Input.Comment" class="text-danger"></span>
+                    <small class="text-secondary"><span id="commentCount">0</span> / 1000</small>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success">Yorumu gönder</button>
+        </form>
+    }
+    else
+    {
+        <p class="text-white-50">Bu filme zaten yorum yazdın. Aşağıda kendi yorumunu silebilirsin.</p>
+    }
+
+    @if (!Model.Reviews.Any())
+    {
+        <p class="text-white-50">Henüz yorum yok. İlk yorumu sen yaz.</p>
+    }
+    else
+    {
+        <div class="vstack gap-3">
+            @foreach (var r in Model.Reviews)
+            {
+                var rs = (int)Math.Round(r.Rating);
+                <div class="p-3 rounded" style="background:#1c2228;">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>@(r.User?.UserName ?? "Kullanıcı")</strong>
+                            <span class="text-secondary small ms-2">@r.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                            <div aria-label="Puan: @r.Rating / 5">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <span class="@(i <= rs ? "text-success" : "text-secondary")">★</span>
+                                }
+                                <span class="small ms-1">@r.Rating.ToString("0.0")</span>
+                            </div>
+                        </div>
+
+                        @if (r.UserId == Model.CurrentUserId)
+                        {
+                            <form method="post" asp-page-handler="DeleteReview"
+                                  asp-route-id="@Model.Movie.Id" asp-route-reviewId="@r.Id"
+                                  onsubmit="return confirm('Yorumunu silmek istediğine emin misin?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(r.Comment))
+                    {
+                        <p class="mb-0 mt-2" style="white-space:pre-line;">@r.Comment</p>
+                    }
+                </div>
+            }
+        </div>
+    }
+        
     </div>
 </div>
 
@@ -87,3 +179,15 @@
     </div>
 }
 </div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const box = document.getElementById('commentBox');
+        const counter = document.getElementById('commentCount');
+        if (box && counter) {
+            const update = () => counter.textContent = box.value.length;
+            box.addEventListener('input', update);
+            update();
+        }
+    </script>
+}
