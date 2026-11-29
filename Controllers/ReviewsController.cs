@@ -92,7 +92,7 @@ namespace betterboxd_web.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var review = await _context.Reviews.FirstAsync(id);
+            var review = await _context.Reviews.FirstAsync(r => r.Id == id);
             if (review is null) return NotFound();
             if (review.UserId != UserId) return OnlyOwner();
 
