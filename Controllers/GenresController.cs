@@ -2,6 +2,7 @@
 using betterboxd_web.Data;
 using betterboxd_web.Dtos;
 using betterboxd_web.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,7 +39,7 @@ public class GenresController : ControllerBase
     }
 
     // POST /api/genres
-    // TODO: [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "ApiAdmin")]
     [HttpPost]
     public async Task<ActionResult<GenreDto>> Create(GenreSaveDto dto)
     {
@@ -56,7 +57,7 @@ public class GenresController : ControllerBase
     }
 
     // PUT /api/genres/3
-    // TODO: [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "ApiAdmin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, GenreSaveDto dto)
     {
@@ -74,7 +75,7 @@ public class GenresController : ControllerBase
     }
 
     // DELETE /api/genres/3
-    // TODO: [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "ApiAdmin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

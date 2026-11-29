@@ -1,6 +1,7 @@
 ﻿using betterboxd_web.Data;
 using betterboxd_web.Models;
 using betterboxd_web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,8 +20,8 @@ public class ImportController : ControllerBase
         _tmdb = tmdb;
     }
 
-    // POST /api/admin/import/tmdb?pages=3  (sayfa başına 20 film)
-    // TODO: [Authorize(Roles = "Admin")] (JWT hazır olunca)
+    // POST /api/admin/import/tmdb?pages=3
+    [Authorize(Policy = "ApiAdmin")]
     [HttpPost("tmdb")]
     public async Task<IActionResult> ImportFromTmdb([FromQuery] int pages = 1)
     {
