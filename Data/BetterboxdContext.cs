@@ -20,20 +20,41 @@ public class BetterboxdContext : IdentityDbContext<IdentityUser>
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(modelBuilder); // Identity için şart
+        base.OnModelCreating(modelBuilder); 
 
         modelBuilder.Entity<IdentityUser>().ToTable("Users");
 
         modelBuilder.Entity<Review>().Property(r => r.Rating).HasPrecision(2, 1);
 
         // Aynı film bir kullanıcının izleme listesine iki kez eklenemesin
-        modelBuilder.Entity<WatchlistItem>()
-            .HasIndex(w => new { w.UserId, w.MovieId }).IsUnique();
+        modelBuilder.Entity<WatchlistItem>(e =>
+        {
+            e.HasIndex(w => new { w.UserId, w.MovieId }).IsUnique();
+            e.HasOne(w => w.User).WithMany().HasForeignKey(w => w.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(w => w.Movie).WithMany().HasForeignKey(w => w.MovieId).OnDelete(DeleteBehavior.Cascade);
 
-        // Liste ile film arasındaki çoka-çok ilişki
+        });
+
+        modelBuilder.Entity<Review>(e =>
+        {
+            e.HasIndex(r => new { r.UserId, r.MovieId }).IsUnique();
+            e.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(r => r.Movie).WithMany().HasForeignKey(r => r.MovieId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<MovieList>()
+            .HasOne(l => l.User).WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ListMovie>(e =>
+        {
+            e.HasKey(lm => new { lm.MovieListId, lm.MovieId });
+            e.HasOne(lm => lm.MovieList).WithMany(l => l.ListMovies).HasForeignKey(lm => lm.MovieListId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(lm => lm.Movie).WithMany().HasForeignKey(lm => lm.MovieId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<ListMovie>().HasKey(lm => new { lm.MovieListId, lm.MovieId }); 
 
-        // Örnek veriler: sayfa boş görünmesin diye
+        // Örnek veriler
         modelBuilder.Entity<Genre>().HasData(
                 new Genre { Id = 1, Ad = "Dram" },
                 new Genre { Id = 2, Ad = "Bilim Kurgu" },

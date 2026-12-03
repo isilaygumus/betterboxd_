@@ -58,6 +58,9 @@ namespace betterboxd_web.Controllers
             if (!await _context.Movies.AnyAsync(m => m.Id == dto.MovieId))
                 return BadRequest(new { error = "Film bulunamadı." });
 
+            if (await _context.Reviews.AnyAsync(r => r.MovieId == dto.MovieId && r.UserId == UserId))
+                return Conflict(new { error = "Bu filme zaten yorum yaptınız. Mevcut yorumunuzu düzenleyebilirsiniz." });
+
             var review = new Review { MovieId = dto.MovieId, UserId = UserId, Rating = dto.Rating, Comment = dto.Comment?.Trim() };
             _context.Reviews.Add(review);
             await _context.SaveChangesAsync();
