@@ -51,6 +51,15 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-page="/Profil">Profil</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-page="/Watchlist/Index">Watchlist</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="/Lists">Listeler</a>
+    </li>
+}
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-page="/Privacy">Privacy</a>
                         </li>

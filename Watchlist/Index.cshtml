@@ -1,0 +1,60 @@
+﻿@page
+@model betterboxd_web.Pages.Watchlist.IndexModel
+@{
+    ViewData["Title"] = "İzleme Listem";
+}
+
+<div class="text-light">
+
+    <h1 class="h4 mb-3">İzleme Listem</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success" role="status">@Model.Message</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-warning" role="alert">@Model.ErrorMessage</div>
+    }
+
+    @if (!Model.Items.Any())
+    {
+        <p class="text-white-50">
+            Henüz film eklemedin. Film detay sayfalarından <strong>İzleme listeme ekle</strong> düğmesini kullanabilirsin.
+        </p>
+        <a asp-page="/Index" class="btn btn-success">Filmlere göz at</a>
+    }
+    else
+    {
+        <p class="text-secondary small">@Model.Items.Count film</p>
+
+        <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3">
+            @foreach (var m in Model.Items)
+            {
+                <div class="col">
+                    <a asp-page="/Movies/Details" asp-route-id="@m.MovieId" class="text-decoration-none text-reset">
+                        @if (!string.IsNullOrEmpty(m.PosterUrl))
+                        {
+                            <img src="@m.PosterUrl" alt="@m.Title afişi" loading="lazy"
+                                 class="img-fluid rounded" style="width:100%;">
+                        }
+                        else
+                        {
+                            <div class="rounded d-flex align-items-center justify-content-center bg-secondary"
+                                 style="aspect-ratio:2/3;">
+                                <span class="text-white-50 small">Afiş yok</span>
+                            </div>
+                        }
+                        <div class="small mt-1 text-truncate">@m.Title</div>
+                        <div class="small text-secondary">★ @m.Rating.ToString("0.0") · @m.Year</div>
+                    </a>
+
+                    <form method="post" asp-page-handler="Remove" asp-route-movieId="@m.MovieId" class="mt-1">
+                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">Çıkar</button>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+
+</div>
