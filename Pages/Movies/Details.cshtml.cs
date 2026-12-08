@@ -63,7 +63,7 @@ public class DetailsModel : PageModel
     public async Task<IActionResult> OnPostAddReviewAsync(int id)
     {
         var userId = CurrentUserId;
-        if (userId is null) return Challenge();
+        if (userId is null) return RedirectToLogin();
 
         if (!await _context.Movies.AnyAsync(m => m.Id == id)) return NotFound();
 
@@ -95,7 +95,7 @@ public class DetailsModel : PageModel
     public async Task<IActionResult> OnPostDeleteReviewAsync(int id, int reviewId)
     {
         var userId = CurrentUserId;
-        if (userId is null) return Challenge();
+        if (userId is null) return RedirectToLogin();
 
         var review = await _context.Reviews
             .FirstOrDefaultAsync(r => r.Id == reviewId && r.MovieId == id);
