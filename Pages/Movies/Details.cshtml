@@ -63,6 +63,51 @@
             <dd class="col-sm-9">@Model.Movie.AddedDate.ToLocalTime().ToString("dd.MM.yyyy")</dd>
         </dl>
 
+            <!-- İzleme listesi ve özel listeler -->
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                @if (!Model.IsLoggedIn)
+                {
+                    <span class="text-white-50">
+                        İzleme listesine eklemek için <a asp-page="/Account/Login">giriş yap</a>.
+                    </span>
+                }
+                else
+                {
+                    if (Model.InWatchlist)
+                    {
+                        <form method="post" asp-page-handler="RemoveFromWatchlist" asp-route-id="@Model.Movie.Id">
+                            <button type="submit" class="btn btn-outline-secondary">✓ İzleme listemde · Çıkar</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="AddToWatchlist" asp-route-id="@Model.Movie.Id">
+                            <button type="submit" class="btn btn-success">+ İzleme listeme ekle</button>
+                        </form>
+                    }
+
+                    if (Model.MyLists.Any())
+                    {
+                        <form method="post" asp-page-handler="AddToList" asp-route-id="@Model.Movie.Id" class="d-flex gap-2">
+                            <select name="listId" class="form-select" style="max-width:260px;" aria-label="Listeye ekle">
+                                <option value="">Listeye ekle...</option>
+                                @foreach (var l in Model.MyLists)
+                                {
+                                    <option value="@l.Id">@(l.Name + " (" + l.MovieCount + " film)")</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-outline-light">Ekle</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="text-white-50">Henüz listen yok, <a href="/Lists">liste oluştur</a>.</span>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
         <!-- Yorumlar -->
         <hr class="my-4" /> 
         <h2 class="h6 text-uppercase text-secondary mb-3">Yorumlar (@Model.Reviews.Count)</h2>
@@ -151,7 +196,7 @@
     }
         
     </div>
-</div>
+
 
 @if (Model.RelatedMovies.Any())
 {
@@ -178,7 +223,7 @@
         }
     </div>
 }
-</div>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>

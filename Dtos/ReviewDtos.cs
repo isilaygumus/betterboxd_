@@ -38,3 +38,4 @@ namespace betterboxd_web.Dtos
         public string? Comment { get; set; }
     }
 }
+
