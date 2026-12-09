@@ -37,3 +37,4 @@ namespace betterboxd_web.Dtos
         [StringLength(1000, ErrorMessage = "Yorum en fazla 1000 karakter olabilir.")]
         public string? Comment { get; set; }
     }
+}
