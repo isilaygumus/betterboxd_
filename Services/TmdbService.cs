@@ -34,6 +34,29 @@ public class TmdbService
             $"movie/{movieId}/credits?api_key={_apiKey}");
         return r?.Crew.FirstOrDefault(c => c.Job == "Director")?.Name;
     }
+
+    public async Task<List<TmdbMovie>> SearchAsync(string query)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return new();
+
+        var q = Uri.EscapeDataString(query.Trim());
+        var r = await _http.GetFromJsonAsync<TmdbMovieList>(
+            $"search/movie?api_key={_apiKey}&language=en-US&query={q}&include_adult=false");
+        return r?.Results ?? new();
+    }
+
+    public async Task<TmdbMovie?> GetMovieAsync(int tmdbId)
+    {
+        var response = await _http.GetAsync($"movie/{tmdbId}?api_key={_apiKey}&language=en-US");
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+        response.EnsureSuccessStatusCode();
+
+        var movie = await response.Content.ReadFromJsonAsync<TmdbMovie>();
+        if (movie is null) return null;
+
+        movie.GenreIds = movie.Genres.Select(g => g.Id).ToList();
+        return movie;
+    }
 }
 
 public class TmdbGenreList { [JsonPropertyName("genres")] public List<TmdbGenre> Genres { get; set; } = new(); }
@@ -53,6 +76,7 @@ public class TmdbMovie
     [JsonPropertyName("poster_path")] public string? PosterPath { get; set; }
     [JsonPropertyName("overview")] public string? Overview { get; set; }
     [JsonPropertyName("genre_ids")] public List<int> GenreIds { get; set; } = new();
+    [JsonPropertyName("genres")] public List<TmdbGenre> Genres { get; set; } = new();
 }
 
 public class TmdbCredits { [JsonPropertyName("crew")] public List<TmdbCrew> Crew { get; set; } = new(); }

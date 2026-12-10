@@ -1,0 +1,24 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using betterboxd_web.Data;
+using betterboxd_web.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace betterboxd_web.Pages.Admin.Movies;
+
+public class IndexModel : PageModel
+{
+    private readonly BetterboxdContext _context;
+
+    public IndexModel(BetterboxdContext context) => _context = context;
+
+    public List<Movie> Movies { get; set; } = new();
+
+    public async Task OnGetAsync()
+    {
+        Movies = await _context.Movies
+            .Include(m => m.Genre)
+            .OrderBy(m => m.Title)
+            .ToListAsync();
+    }
+}

@@ -1,0 +1,57 @@
+﻿@page
+@model betterboxd_web.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Admin";
+}
+
+<div class="text-light">
+    <h1 class="h4 mb-3">Admin</h1>
+
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+        <div class="col">
+            <div class="card bg-dark text-light border-secondary h-100">
+                <div class="card-body">
+                    <div class="text-secondary small">Movie</div>
+                    <div class="fs-3 fw-bold">@Model.FilmSayisi</div>
+                    <a asp-page="/Admin/Movies/Index" class="stretched-link" aria-label="Filmleri yönet"></a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card bg-dark text-light border-secondary h-100">
+                <div class="card-body">
+                    <div class="text-secondary small">Genre</div>
+                    <div class="fs-3 fw-bold">@Model.TurSayisi</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card bg-dark text-light border-secondary h-100">
+                <div class="card-body">
+                    <div class="text-secondary small">Users</div>
+                    <div class="fs-3 fw-bold">@Model.KullaniciSayisi</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card bg-dark text-light border-secondary h-100">
+                <div class="card-body">
+                    <div class="text-secondary small">Reviews</div>
+                    <div class="fs-3 fw-bold">@Model.YorumSayisi</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .admin-kart {
+            transition: border-color .15s;
+        }
+
+            .admin-kart:hover {
+                border-color: #00e054 !important;
+            }
+    </style>
+}

@@ -1,0 +1,72 @@
+﻿@page
+@model betterboxd_web.Pages.Admin.Movies.CreateModel
+@{
+    ViewData["Title"] = "Add Movie · Admin3";
+}
+
+<div class="text-light">
+    
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success" role="status">@Model.Message</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-warning" role="alert">@Model.ErrorMessage</div>
+    }
+
+    <form method="get" class="d-flex gap-2 mb-3" style="max-width:520px;">
+        <input type="search" name="q" value="@Model.Q" class="form-control"
+               placeholder="type movie name (ör. Inception)" autofocus />
+        <button type="submit" class="btn btn-success">Search</button>
+    </form>
+
+    @if (Model.AramaHatasi != null)
+    {
+        <div class="alert alert-warning" role="alert">@Model.AramaHatasi</div>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.Q) && !Model.Sonuclar.Any())
+    {
+        <p class="text-white-50">"@Model.Q" is not found.</p>
+    }
+
+    <ul class="list-unstyled">
+        @foreach (var s in Model.Sonuclar)
+        {
+            var yil = s.ReleaseDate?.Length >= 4 ? s.ReleaseDate[..4] : null;
+
+            <li class="d-flex align-items-center gap-3 py-2 border-bottom border-secondary">
+                @if (s.PosterPath != null)
+                {
+                    <img src="https://image.tmdb.org/t/p/w92@(s.PosterPath)" alt="" loading="lazy"
+                         class="rounded" style="width:46px;" />
+                }
+                else
+                {
+                    <div class="rounded bg-secondary" style="width:46px; height:69px;"></div>
+                }
+
+                <div class="flex-grow-1">
+                    <div class="fw-bold">@s.Title</div>
+                    <div class="text-secondary small">@(yil ?? "No date")</div>
+                </div>
+
+                @if (Model.VarOlanlar.TryGetValue(s.Id, out var filmId))
+                {
+                    <a asp-page="/Movies/Details" asp-route-id="@filmId" class="btn btn-sm btn-outline-secondary">Already added</a>
+                }
+                else if (s.PosterPath == null || yil == null)
+                {
+                    <span class="text-secondary small">missing data</span>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="Add" asp-route-tmdbId="@s.Id" asp-route-q="@Model.Q">
+                        <button type="submit" class="btn btn-sm btn-success">Add</button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+</div>

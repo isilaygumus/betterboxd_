@@ -1,0 +1,46 @@
+﻿@page
+@model betterboxd_web.Pages.Admin.Movies.IndexModel
+@{
+    ViewData["Title"] = "Movies · Admin";
+}
+
+<div class="text-light">
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <h1 class="h4 mb-0">Movies</h1>
+        <a asp-page="Create" class="btn btn-success ms-auto">Add Movie</a>
+    </div>    
+    <p class="text-secondary small">@Model.Movies.Count film</p>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle">
+            <thead>
+                <tr>
+                    <th style="width:56px;"></th>
+                    <th>Film</th>
+                    <th>Yönetmen</th>
+                    <th class="text-end">Yıl</th>
+                    <th>Tür</th>
+                    <th class="text-end">Puan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model.Movies)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(f.PosterUrl))
+                            {
+                                <img src="@f.PosterUrl" alt="" loading="lazy" class="rounded" style="width:40px;" />
+                            }
+                        </td>
+                        <td>@f.Title</td>
+                        <td class="text-secondary">@f.Director</td>
+                        <td class="text-end">@f.Year</td>
+                        <td>@f.Genre?.Ad</td>
+                        <td class="text-end">@f.Rating.ToString("0.0")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

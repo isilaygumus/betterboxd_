@@ -52,15 +52,22 @@
                             <a class="nav-link" asp-area="" asp-page="/Profil">Profil</a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
-{
-    <li class="nav-item">
-        <a class="nav-link" asp-page="/Watchlist/Index">Watchlist</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" href="/Lists">Listeler</a>
-    </li>
-}
-                        <li class="nav-item">
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Watchlist/Index">Watchlist</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="/Lists">Listeler</a>
+                                </li>
+                            }
+                        @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-page="/Admin/Index">Admin</a>
+                                </li>
+                                    
+                            }
+                                <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-page="/Privacy">Privacy</a>
                         </li>
                     </ul>
@@ -97,7 +104,11 @@
                     <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Index">Films</a></li>
                     <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Index">Lists</a></li>
                     <li class="nav-item"><a class="nav-link @(aktifSayfa == "/Profil" ? "aktif" : "")" asp-area="" asp-page="/Profil">Profil</a></li>
-                    <li class="nav-item"><a class="nav-link @(aktifSayfa == "/Privacy" ? "aktif" : "")" asp-area="" asp-page="/Privacy">Privacy</a></li>
+                     @if (User.IsInRole("Admin"))
+                     {
+                        <li class="nav-item"><a class="nav-link @(aktifSayfa != null && aktifSayfa.StartsWith("/Admin") ? "aktif" : "")" asp-area="" asp-page="/Admin/Index">Admin</a></li>
+                     }
+                        <li class="nav-item"><a class="nav-link @(aktifSayfa == "/Privacy" ? "aktif" : "")" asp-area="" asp-page="/Privacy">Privacy</a></li>
                 </ul>
             </nav>
 

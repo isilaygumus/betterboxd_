@@ -5,6 +5,13 @@ using Microsoft.Extensions.Logging;
 
 namespace betterboxd_web.Services;
 
+public enum TmdbAddResult
+{
+    Added,
+    AlreadyExists,
+    NotFound,
+    MissingData
+}
 public class MovieImportService
 {
     private readonly BetterboxdContext _context;
@@ -60,8 +67,25 @@ public class MovieImportService
 
         return (added, skipped);
     }
+    public async Task<(TmdbAddResult Result, Movie? Movie)> AddByTmdbIdAsync(int tmdbId)
+    {
+        if (await _context.Movies.AnyAsync(m => m.TmdbId == tmdbId))
+            return (TmdbAddResult.AlreadyExists, null);
 
-    // true: eklendi, false: atlandı (eksik veri ya da zaten var)
+        var t = await _tmdb.GetMovieAsync(tmdbId);
+
+        if (t is null)
+            return (TmdbAddResult.NotFound, null);
+
+        var genreNames = t.Genres.ToDictionary(g => g.Id, g => g.Name);
+
+        if (!await ImportOneAsync(t, genreNames))
+            return (TmdbAddResult.MissingData, null);
+
+        var movie = await _context.Movies.FirstAsync(m => m.TmdbId == tmdbId);
+        return (TmdbAddResult.Added, movie);
+    }
+
     private async Task<bool> ImportOneAsync(TmdbMovie t, Dictionary<int, string> tmdbGenres)
     {
         if (string.IsNullOrWhiteSpace(t.Title) || t.PosterPath is null ||
