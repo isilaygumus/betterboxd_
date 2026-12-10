@@ -49,6 +49,13 @@
                 }
         </div>
 
+            @if (!string.IsNullOrWhiteSpace(Model.Movie.Description))
+            {
+                <p class="mb-3 text-light">@Model.Movie.Description</p>
+            }
+
+
+
         <dl class="row mb-4">
             <dt class="col-sm-3 text-uppercase small text-secondary">Yönetmen</dt>
             <dd class="col-sm-9">@Model.Movie.Director</dd>
