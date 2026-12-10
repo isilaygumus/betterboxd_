@@ -20,7 +20,11 @@ builder.Services.AddRazorPages(options =>
 
 builder.Services.AddControllers();
 builder.Services.AddHttpClient<TmdbService>(client =>
-    client.BaseAddress = new Uri("https://api.themoviedb.org/3/"));
+{
+    client.BaseAddress = new Uri("https://api.themoviedb.org/3/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+builder.Services.AddScoped<MovieImportService>();
 builder.Services.AddScoped<WatchlistService>();
 builder.Services.AddScoped<ListService>();
 builder.Services.AddEndpointsApiExplorer();
@@ -122,7 +126,29 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
+
 }
+
+// Veritabanında film yoksa TMDB'den otomatik çek
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        var db = scope.ServiceProvider.GetRequiredService<BetterboxdContext>();
+        if (!await db.Movies.AnyAsync())
+        {
+            var importer = scope.ServiceProvider.GetRequiredService<MovieImportService>();
+            var (added, _) = await importer.ImportPopularAsync(3);
+            app.Logger.LogInformation("TMDB'den {Count} film aktarıldı.", added);
+        }
+    }
+    catch (Exception ex)
+    {
+        // TMDB anahtarı yoksa ya da internet kapalıysa uygulama yine açılsın
+        app.Logger.LogWarning(ex, "Filmler TMDB'den otomatik aktarılamadı.");
+    }
+}
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
     {
