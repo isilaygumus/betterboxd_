@@ -11,16 +11,16 @@ public class IndexModel : PageModel
 
     public IndexModel(BetterboxdContext context) => _context = context;
 
-    public int FilmSayisi { get; set; }
-    public int TurSayisi { get; set; }
-    public int KullaniciSayisi { get; set; }
-    public int YorumSayisi { get; set; }
+    public List<(string baslik, int sayi, string sayfa)> Kartlar { get; set; } = new();
 
     public async Task OnGetAsync()
     {
-        FilmSayisi = await _context.Movies.CountAsync();
-        TurSayisi = await _context.Genres.CountAsync();
-        KullaniciSayisi = await _context.Users.CountAsync();
-        YorumSayisi = await _context.Reviews.CountAsync();
+        Kartlar = new()
+        {
+            ("Film",      await _context.Movies.CountAsync(),  "/Admin/Movies/Index"),
+            ("Kullanıcı", await _context.Users.CountAsync(),   "/Admin/Users/Index"),
+            ("Yorum",     await _context.Reviews.CountAsync(), "/Admin/Reviews/Index"),
+            ("Liste",     await _context.Lists.CountAsync(),   "/Admin/Lists/Index"),
+        };
     }
 }

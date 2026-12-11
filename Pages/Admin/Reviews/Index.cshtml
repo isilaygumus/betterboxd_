@@ -1,0 +1,105 @@
+﻿@page
+@model betterboxd_web.Pages.Admin.Reviews.IndexModel
+@{
+    ViewData["Title"] = "Reviews · Admin";
+}
+
+<div class="admin text-light" data-bs-theme="dark">
+    <h1 class="h4 mb-3">Yorumlar</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success" role="status">@Model.Message</div>
+    }
+
+    <form method="get" class="d-flex flex-wrap gap-2 mb-3">
+        <select name="movieId" asp-items="Model.FilmSecenekleri" class="form-select" style="max-width:280px;">
+            <option value="">Tüm filmler</option>
+        </select>
+        <select name="userId" asp-items="Model.KullaniciSecenekleri" class="form-select" style="max-width:240px;">
+            <option value="">Tüm kullanıcılar</option>
+        </select>
+        <button type="submit" class="btn btn-success">Filtrele</button>
+        @if (Model.MovieId.HasValue || !string.IsNullOrEmpty(Model.UserId))
+        {
+            <a asp-page="Index" class="btn btn-outline-light">Filtreyi kaldır</a>
+        }
+    </form>
+
+    <p class="text-secondary small">@Model.Yorumlar.Count yorum</p>
+
+    @if (!Model.Yorumlar.Any())
+    {
+        <p class="text-white-50">Yorum yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Film</th>
+                        <th>Kullanıcı</th>
+                        <th class="text-end">Puan</th>
+                        <th>Yorum</th>
+                        <th>Tarih</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var y in Model.Yorumlar)
+                    {
+                        var kisa = y.Yorum is { Length: > 80 } ? y.Yorum[..80] + "…" : y.Yorum;
+                        <tr>
+                            <td><a asp-page="/Movies/Details" asp-route-id="@y.MovieId" class="text-reset">@y.FilmAdi</a></td>
+                            <td>@y.KullaniciAdi</td>
+                            <td class="text-end text-nowrap">★ @y.Puan.ToString("0.0")</td>
+                            <td class="text-secondary" title="@y.Yorum">@(kisa ?? "—")</td>
+                            <td class="text-nowrap">@y.Tarih.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal" data-bs-target="#silPenceresi"
+                                        data-id="@y.Id" data-aciklama="@y.KullaniciAdi · @y.FilmAdi">
+                                    Sil
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="modal fade" id="silPenceresi" tabindex="-1" aria-labelledby="silPenceresiBaslik" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-danger">
+                <div class="modal-header border-secondary">
+                    <h2 class="modal-title h5" id="silPenceresiBaslik">Yorumu sil</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong id="silYorumAciklama"></strong> yorumu silinsin mi?</p>
+                    <p class="text-secondary small mb-0">Filmin puanı kalan yorumlara göre yeniden hesaplanır. Bu işlem geri alınamaz.</p>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Vazgeç</button>
+                    <form method="post" asp-page-handler="Delete"
+                          asp-route-movieId="@Model.MovieId" asp-route-userId="@Model.UserId">
+                        <input type="hidden" name="id" id="silYorumId" />
+                        <button type="submit" class="btn btn-danger">Evet, sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('silPenceresi').addEventListener('show.bs.modal', function (e) {
+            const buton = e.relatedTarget;
+            document.getElementById('silYorumId').value = buton.dataset.id;
+            document.getElementById('silYorumAciklama').textContent = buton.dataset.aciklama;
+        });
+    </script>
+}
