@@ -46,10 +46,48 @@
                         <td class="text-end">@f.Rating.ToString("0.0")</td>
                         <td class="text-end">
                             <a asp-page="Edit" asp-route-id="@f.Id" class="btn btn-sm btn-outline-light btn-duzenle">Edit</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal" data-bs-target="#silPenceresi"
+                                    data-id="@f.Id" data-baslik="@f.Title">
+                                Sil
+                            </button>
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
+    <div class="modal fade" id="silPenceresi" tabindex="-1" aria-labelledby="silPenceresiBaslik" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-danger">
+                <div class="modal-header border-secondary">
+                    <h2 class="modal-title h5" id="silPenceresiBaslik">Filmi sil</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong id="silFilmAdi"></strong> silinsin mi?</p>
+                    <p class="text-secondary small mb-0">
+                        Filme yazılan yorumlar, izleme listesi ve liste kayıtları da silinir. Bu işlem geri alınamaz.
+                    </p>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Vazgeç</button>
+                    <form method="post" asp-page-handler="Delete">
+                        <input type="hidden" name="id" id="silFilmId" />
+                        <button type="submit" class="btn btn-danger">Evet, sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.getElementById('silPenceresi').addEventListener('show.bs.modal', function (e) {
+            const buton = e.relatedTarget;
+            document.getElementById('silFilmId').value = buton.dataset.id;
+            document.getElementById('silFilmAdi').textContent = buton.dataset.baslik;
+        });
+    </script>
+}

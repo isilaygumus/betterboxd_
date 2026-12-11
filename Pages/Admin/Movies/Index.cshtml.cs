@@ -24,4 +24,20 @@ public class IndexModel : PageModel
             .OrderBy(m => m.Title)
             .ToListAsync();
     }
+
+    public async Task<IActionResult> OnPostDeleteAsync(int id)
+    {
+        var film = await _context.Movies.FindAsync(id);
+        if (film is null)
+        {
+            Message = "Film bulunamadı.";
+            return RedirectToPage();
+        }
+
+        _context.Movies.Remove(film);
+        await _context.SaveChangesAsync();
+
+        Message = $"\"{film.Title}\" silindi.";
+        return RedirectToPage();
+    }
 }
