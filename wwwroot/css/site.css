@@ -81,3 +81,45 @@ body {
         padding: 8px 10px;
         color: #9ab;
     }
+
+.admin .form-control,
+.admin .form-select {
+    background-color: #2c3440;
+    border: none;
+    color: #fff;
+}
+
+.admin .form-control::placeholder {
+    color: #9ab;
+}
+
+.admin .form-control:focus,
+.admin .form-select:focus {
+    background-color: #2c3440;
+    color: #fff;
+}
+
+.admin .form-control[readonly] {
+    background-color: #232a33;
+    color: #9ab;
+}
+
+.admin .btn-success {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #00c030;
+    --bs-btn-border-color: #00c030;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #00a028;
+    --bs-btn-hover-border-color: #00a028;
+    --bs-btn-active-bg: #00a028;
+    --bs-btn-active-border-color: #00a028;
+    font-weight: bold;
+}
+
+.admin .btn-duzenle {
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #00c030;
+    --bs-btn-hover-border-color: #00c030;
+    --bs-btn-active-bg: #00a028;
+    --bs-btn-active-border-color: #00a028;
+}

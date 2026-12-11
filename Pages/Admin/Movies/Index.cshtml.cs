@@ -14,6 +14,9 @@ public class IndexModel : PageModel
 
     public List<Movie> Movies { get; set; } = new();
 
+    [TempData]
+    public string? Message { get; set; }
+
     public async Task OnGetAsync()
     {
         Movies = await _context.Movies

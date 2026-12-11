@@ -4,11 +4,15 @@
     ViewData["Title"] = "Movies · Admin";
 }
 
-<div class="text-light">
+<div class="admin text-light" data-bs-theme="dark">
     <div class="d-flex align-items-center gap-3 mb-3">
         <h1 class="h4 mb-0">Movies</h1>
         <a asp-page="Create" class="btn btn-success ms-auto">Add Movie</a>
     </div>    
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success" role="status">@Model.Message</div>
+    }
     <p class="text-secondary small">@Model.Movies.Count film</p>
 
     <div class="table-responsive">
@@ -16,11 +20,13 @@
             <thead>
                 <tr>
                     <th style="width:56px;"></th>
-                    <th>Film</th>
-                    <th>Yönetmen</th>
-                    <th class="text-end">Yıl</th>
-                    <th>Tür</th>
-                    <th class="text-end">Puan</th>
+                    <th>Movie</th>
+                    <th>Director</th>
+                    <th class="text-end">Year</th>
+                    <th>Genre</th>
+                    <th class="text-end">Rating</th>
+                    <th></th>
+
                 </tr>
             </thead>
             <tbody>
@@ -38,6 +44,9 @@
                         <td class="text-end">@f.Year</td>
                         <td>@f.Genre?.Ad</td>
                         <td class="text-end">@f.Rating.ToString("0.0")</td>
+                        <td class="text-end">
+                            <a asp-page="Edit" asp-route-id="@f.Id" class="btn btn-sm btn-outline-light">Düzenle</a>
+                        </td>
                     </tr>
                 }
             </tbody>
