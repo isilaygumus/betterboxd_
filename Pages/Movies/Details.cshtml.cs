@@ -16,12 +16,17 @@ public class DetailsModel : PageModel
     private readonly BetterboxdContext _context;
     private readonly WatchlistService _watchlist;
     private readonly ListService _lists;
+    private readonly FavoriteService _favorites;
+    private readonly WatchedService _watched;
 
-    public DetailsModel(BetterboxdContext context, WatchlistService watchlist, ListService lists)
+    public DetailsModel(BetterboxdContext context, WatchlistService watchlist, ListService lists,
+        FavoriteService favorites, WatchedService watched)
     {
         _context = context;
         _watchlist = watchlist;
         _lists = lists;
+        _favorites = favorites;
+        _watched = watched;
     }
 
     public Movie Movie { get; set; } = null!;
@@ -31,6 +36,19 @@ public class DetailsModel : PageModel
 
     public bool InWatchlist { get; set; }
     public List<ListSummaryDto> MyLists { get; set; } = new ();
+
+    // Favoriler: en fazla FavoriteService.MaxFavorites film
+    public bool IsFavorite { get; set; }
+    public bool FavoritesFull { get; set; }
+
+    // İzlendi: kullanıcı işaretlediyse ya da yorum yazdıysa. Puan/yorum formu sadece izlenmiş filmde görünür.
+    public bool IsWatched { get; set; }
+
+    // Bu filmin bulunduğu kendi listelerim (Listeye ekle kartında işaretli gelir)
+    public HashSet<int> ListIdsWithMovie { get; set; } = new();
+
+    // Puan/yorum kaydı hatalı dönerse İzlendi kartı açık gösterilir
+    public bool WatchedCardOpen { get; set; }
 
     public string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ;
     public bool IsLoggedIn => User.Identity?.IsAuthenticated ?? false;
@@ -46,7 +64,7 @@ public class DetailsModel : PageModel
     {
         // Puan yarım adımlarla seçilir (1 = 0,5 ... 10 = 5).
         // Ondalık sayı yerine tam sayı kullanıyoruz: Türkçe kültürde "4.5" yanlış okunabilir.
-        [Required(ErrorMessage = "Lütfen bir puan seçin.")]
+        // İsteğe bağlı: puansız kayıt filmi sadece "izlendi" yapar. Yorum için puan gerekir.
         [Range(1, 10, ErrorMessage = "Puan 0,5 ile 5 arasında olmalı.")]
         public int? RatingHalves { get; set; }
 
@@ -71,24 +89,57 @@ public class DetailsModel : PageModel
             ModelState.AddModelError(string.Empty,
                 "Bu film için zaten yorum yazdınız. Yenisini yazmak için önce mevcut yorumunuzu silin.");
 
+        var comment = string.IsNullOrWhiteSpace(Input.Comment) ? null : Input.Comment.Trim();
+
+        // Yorumlar puanla kaydedilir (mobil uygulama ve API puanı zorunlu bekliyor)
+        if (comment is not null && Input.RatingHalves is null)
+            ModelState.AddModelError("Input.RatingHalves", "Yorum yazmak için bir puan da seç.");
+
         if (!ModelState.IsValid)
         {
+            WatchedCardOpen = true; // hatayı göstermek için İzlendi kartı açık gelsin
             await LoadAsync(id);
             return Page();
+        }
+
+        // Puan ya da yorum verilsin verilmesin film izlendi sayılır
+        await _watched.MarkAsync(userId, id);
+
+        if (Input.RatingHalves is null)
+        {
+            Message = "Film izlendi olarak kaydedildi.";
+            return RedirectToPage(new { id });
         }
 
         _context.Reviews.Add(new Review
         {
             MovieId = id,
             UserId = userId,
-            Rating = Input.RatingHalves!.Value / 2m,
-            Comment = string.IsNullOrWhiteSpace(Input.Comment) ? null : Input.Comment.Trim(),
+            Rating = Input.RatingHalves.Value / 2m,
+            Comment = comment,
             CreatedAt = DateTime.UtcNow
         });
         await _context.SaveChangesAsync();
         await RatingHelper.UpdateMovieRatingAsync(_context, id);
 
-        Message = "Yorumun eklendi.";
+        Message = comment is null ? "Puanın kaydedildi." : "Yorumun eklendi.";
+        return RedirectToPage(new { id });
+    }
+
+    public async Task<IActionResult> OnPostUnmarkWatchedAsync(int id)
+    {
+        var userId = CurrentUserId;
+        if (userId is null) return RedirectToLogin();
+
+        // Yorumu olan film izlenmiş sayılmaya devam eder
+        if (await _context.Reviews.AnyAsync(r => r.MovieId == id && r.UserId == userId))
+        {
+            ErrorMessage = "Bu filme yorum yazdığın için izlendi kaldırılamaz. Önce yorumunu sil.";
+            return RedirectToPage(new { id });
+        }
+
+        await _watched.UnmarkAsync(userId, id);
+        Message = "İzlendi işareti kaldırıldı.";
         return RedirectToPage(new { id });
     }
 
@@ -148,6 +199,42 @@ public class DetailsModel : PageModel
         return RedirectToPage(new { id });
     }
 
+    public async Task<IActionResult> OnPostAddToFavoritesAsync(int id)
+    {
+        var userId = CurrentUserId;
+        if (userId is null) return RedirectToLogin();
+
+        switch (await _favorites.AddAsync(userId, id))
+        {
+            case FavoriteResult.MovieNotFound:
+                return NotFound();
+            case FavoriteResult.AlreadyExists:
+                ErrorMessage = "Bu film zaten favorilerinde.";
+                break;
+            case FavoriteResult.LimitReached:
+                ErrorMessage = $"En fazla {FavoriteService.MaxFavorites} favori film seçebilirsin. Önce birini çıkar.";
+                break;
+            default:
+                Message = "Film favorilerine eklendi.";
+                break;
+        }
+
+        return RedirectToPage(new { id });
+    }
+
+    public async Task<IActionResult> OnPostRemoveFromFavoritesAsync(int id)
+    {
+        var userId = CurrentUserId;
+        if (userId is null) return RedirectToLogin();
+
+        if (await _favorites.RemoveAsync(userId, id) == FavoriteResult.Ok)
+            Message = "Film favorilerinden çıkarıldı.";
+        else
+            ErrorMessage = "Bu film favorilerinde değil.";
+
+        return RedirectToPage(new { id });
+    }
+
     public async Task<IActionResult> OnPostAddToListAsync(int id, int listId)
     {
         var userId = CurrentUserId;
@@ -179,6 +266,58 @@ public class DetailsModel : PageModel
                 Message = $"Film \"{await ListNameAsync(userId, listId)}\" listesine eklendi.";
                 break;
         }
+
+        return RedirectToPage(new { id });
+    }
+
+    // Listeye ekle kartı: işaretli listelere ekler, işareti kaldırılanlardan çıkarır,
+    // yeni liste adı yazıldıysa listeyi oluşturup filmi ona da ekler
+    public async Task<IActionResult> OnPostSaveListsAsync(int id, int[] listIds, string? newListName)
+    {
+        var userId = CurrentUserId;
+        if (userId is null) return RedirectToLogin();
+
+        if (!await _context.Movies.AnyAsync(m => m.Id == id)) return NotFound();
+
+        var myLists = await _lists.GetMineAsync(userId);
+        var current = (await _context.ListMovies
+            .Where(lm => lm.MovieId == id && lm.MovieList.UserId == userId)
+            .Select(lm => lm.MovieListId)
+            .ToListAsync()).ToHashSet();
+        var selected = listIds.Where(l => myLists.Any(m => m.Id == l)).ToHashSet();
+
+        var added = new List<string>();
+        var removed = new List<string>();
+
+        foreach (var l in myLists)
+        {
+            if (selected.Contains(l.Id) && !current.Contains(l.Id)
+                && await _lists.AddMovieAsync(userId, l.Id, id) == ListResult.Ok)
+                added.Add(l.Name);
+            else if (!selected.Contains(l.Id) && current.Contains(l.Id)
+                && await _lists.RemoveMovieAsync(userId, l.Id, id) == ListResult.Ok)
+                removed.Add(l.Name);
+        }
+
+        var name = newListName?.Trim();
+        if (!string.IsNullOrEmpty(name))
+        {
+            if (name.Length > 100)
+            {
+                ErrorMessage = "Liste adı en fazla 100 karakter olabilir.";
+            }
+            else
+            {
+                var created = await _lists.CreateAsync(userId, new ListSaveDto { Name = name });
+                await _lists.AddMovieAsync(userId, created.Id, id);
+                added.Add(created.Name);
+            }
+        }
+
+        var parts = new List<string>();
+        if (added.Any()) parts.Add($"Eklendi: {string.Join(", ", added)}");
+        if (removed.Any()) parts.Add($"Çıkarıldı: {string.Join(", ", removed)}");
+        if (parts.Any()) Message = string.Join(" · ", parts);
 
         return RedirectToPage(new { id });
     }
@@ -216,6 +355,13 @@ public class DetailsModel : PageModel
             MyReview = Reviews.FirstOrDefault(r => r.UserId == userId);
             InWatchlist = await _watchlist.ContainsAsync(userId, id);
             MyLists = await _lists.GetMineAsync(userId);
+            ListIdsWithMovie = (await _context.ListMovies
+                .Where(lm => lm.MovieId == id && lm.MovieList.UserId == userId)
+                .Select(lm => lm.MovieListId)
+                .ToListAsync()).ToHashSet();
+            IsFavorite = await _favorites.ContainsAsync(userId, id);
+            IsWatched = MyReview is not null || await _watched.IsMarkedAsync(userId, id);
+            FavoritesFull = !IsFavorite && await _favorites.CountAsync(userId) >= FavoriteService.MaxFavorites;
         }
 
         return true;

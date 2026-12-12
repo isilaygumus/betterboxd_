@@ -20,6 +20,5 @@ public class CuratedMovieDto
     public decimal Rating { get; set; }
     public string? PosterUrl { get; set; }
 
-    public string? Group { get; set; }   // Detay sayfasında ara başlık (ör. "96. Oscar · 2023 filmleri")
     public bool Winner { get; set; }     // Oscar kazananı
 }

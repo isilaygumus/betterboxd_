@@ -1,33 +1,55 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
+using betterboxd_web.Data;
 using betterboxd_web.Dtos;
+using betterboxd_web.Models;
 using betterboxd_web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
 namespace betterboxd_web.Pages
 {
+    // Giriş yapmış kullanıcının profili: bilgileri, yorumları, izleme listesi ve listeleri
     public class ProfilModel : PageModel
     {
+        private const int RecentReviewCount = 5;
+        private const int RecentWatchedCount = 6;
+
         private readonly SignInManager<IdentityUser> _signInManager;
+        private readonly UserManager<IdentityUser> _userManager;
+        private readonly BetterboxdContext _context;
         private readonly ListService _lists;
         private readonly WatchlistService _watchlist;
+        private readonly FavoriteService _favorites;
+        private readonly WatchedService _watched;
 
-        public ProfilModel(SignInManager<IdentityUser> signInManager, ListService lists, WatchlistService watchlist)
+        public ProfilModel(SignInManager<IdentityUser> signInManager, UserManager<IdentityUser> userManager,
+            BetterboxdContext context, ListService lists, WatchlistService watchlist, FavoriteService favorites,
+            WatchedService watched)
         {
             _signInManager = signInManager;
+            _userManager = userManager;
+            _context = context;
             _lists = lists;
             _watchlist = watchlist;
+            _favorites = favorites;
+            _watched = watched;
         }
 
+        // Favori filmler: en fazla 4, profilin en üstünde tek satır
+        public List<Movie> Favorites { get; set; } = new();
 
-        [BindProperty]
         public string Username { get; set; } = string.Empty;
+        public string? Email { get; set; }
 
-        [BindProperty]
-        public string Bio { get; set; } = "";
+        // Son izlenenler: "İzlendi" ile işaretlenen ya da yorum yazılan filmler, en son izlenen başta
+        public int WatchedCount { get; set; }
+        public List<WatchedEntry> RecentWatched { get; set; } = new();
 
-        public List<string> FavoriteMovies { get; set; } = new();
+        // Son yorumlar: sadece yazılı yorumu olanlar
+        public int CommentCount { get; set; }
+        public List<Review> RecentReviews { get; set; } = new();
 
         // Kullanıcının kendi listeleri ve izleme listesi sadece profilde görünür
         public List<ListSummaryDto> MyLists { get; set; } = new();
@@ -38,16 +60,35 @@ namespace betterboxd_web.Pages
         [TempData]
         public string? Message { get; set; }
 
-        public async Task OnGetAsync()
+        public async Task<IActionResult> OnGetAsync()
         {
-            Username = User.Identity?.Name ?? string.Empty;
+            var user = await _userManager.GetUserAsync(User);
+            if (user is null) return RedirectToPage("/Account/Login");
 
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (userId is null) return;
+            Username = user.UserName ?? string.Empty;
+            Email = user.Email;
 
-            MyLists = await _lists.GetMineAsync(userId);
-            ListPosters = await _lists.GetPreviewPostersAsync(userId);
-            Watchlist = await _watchlist.GetAsync(userId);
+            var reviews = _context.Reviews.Where(r => r.UserId == user.Id);
+            Favorites = await _favorites.GetAsync(user.Id);
+
+            var watched = await _watched.GetAsync(user.Id);
+            WatchedCount = watched.Count;
+            RecentWatched = watched.Take(RecentWatchedCount).ToList();
+
+            var comments = reviews.Where(r => r.Comment != null && r.Comment.Trim() != "");
+            CommentCount = await comments.CountAsync();
+            RecentReviews = await comments
+                .Include(r => r.Movie)
+                .OrderByDescending(r => r.CreatedAt)
+                .Take(RecentReviewCount)
+                .AsNoTracking()
+                .ToListAsync();
+
+            MyLists = await _lists.GetMineAsync(user.Id);
+            ListPosters = await _lists.GetPreviewPostersAsync(user.Id);
+            Watchlist = await _watchlist.GetAsync(user.Id);
+
+            return Page();
         }
 
         public async Task<IActionResult> OnPostLogoutAsync()

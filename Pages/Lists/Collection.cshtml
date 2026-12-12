@@ -6,8 +6,6 @@
 
 <div class="text-light">
 
-    <a asp-page="/Lists/Index" class="small text-secondary text-decoration-none">← Listeler</a>
-
     <div class="mt-2 mb-3 pb-3 border-bottom border-secondary">
         <h1 class="h3 mb-1">@Model.List.Title</h1>
         <div class="small text-secondary">@Model.List.Movies.Count film</div>
@@ -17,43 +15,25 @@
         }
     </div>
 
-    @* Oscar listesinde filmler yıllara göre ara başlıklarla ayrılır; diğerlerinde tek grup *@
-    @foreach (var grup in Model.List.Movies.GroupBy(m => m.Group))
-    {
-        @if (grup.Key != null)
+    @* Ana sayfadaki film kartı (_FilmKarti): üstüne gelince afişin etrafı yeşil olur *@
+    <div class="row g-3">
+        @foreach (var m in Model.List.Movies)
         {
-            <h2 class="h6 text-secondary mt-4 mb-3">@grup.Key</h2>
-        }
-
-        <div class="row row-cols-3 row-cols-md-5 row-cols-lg-6 g-3 mb-2">
-            @foreach (var m in grup)
-            {
-                <div class="col">
-                    <a asp-page="/Movies/Details" asp-route-id="@m.MovieId" class="text-decoration-none text-reset">
-                        @if (!string.IsNullOrEmpty(m.PosterUrl))
-                        {
-                            <img src="@m.PosterUrl" alt="@m.Title afişi" loading="lazy"
-                                 class="img-fluid rounded" style="width:100%; aspect-ratio:2/3; object-fit:cover;">
-                        }
-                        else
-                        {
-                            <div class="rounded d-flex align-items-center justify-content-center bg-secondary"
-                                 style="aspect-ratio:2/3;">
-                                <span class="text-white-50 small">Afiş yok</span>
-                            </div>
-                        }
-                        <div class="small mt-1 text-truncate">
-                            @if (m.Winner)
-                            {
-                                <span title="Oscar kazananı">🏆</span>
-                            }
-                            @m.Title
-                        </div>
-                        <div class="small text-secondary">★ @m.Rating.ToString("0.0") · @m.Year</div>
-                    </a>
+            <div class="col-4 col-md-3 col-lg-2">
+                @* Oscar kazananının afişi sarı çerçeveli (Collection.cshtml.css) *@
+                <div class="h-100 @(m.Winner ? "kazanan" : "")">
+                    <partial name="_FilmKarti" model="@(new betterboxd_web.Models.Movie
+                    {
+                        Id = m.MovieId,
+                        Title = m.Title,
+                        Year = m.Year,
+                        Director = m.Director,
+                        Rating = m.Rating,
+                        PosterUrl = m.PosterUrl
+                    })" />
                 </div>
-            }
-        </div>
-    }
+            </div>
+        }
+    </div>
 
 </div>

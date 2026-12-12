@@ -65,19 +65,14 @@ button.accept-policy {
         border-left: 3px solid #00c030;
     }
 
-/* Üst menü (Log in sayfası): linkler ve alt çizgi sol menüyle aynı renkte */
-/* Bootstrap'in border-bottom sınıfı rengi bu değişkenden alıyor */
-.ust-menu {
-    --bs-border-color: #9ab;
-}
-
-.ust-menu ::deep .nav-link {
-    color: #9ab;
-}
-
-    .ust-menu ::deep .nav-link:hover {
-        color: #fff;
+/* Masaüstünde sol menü sayfa kaydırılınca ekranda kalır (her yerden ulaşılır).
+   Mobilde menü içeriğin üstünde yatay durduğu için sabitlenmez. */
+@media (min-width: 768px) {
+    .sol-menu {
+        position: sticky;
+        top: 1rem;
     }
+}
 
 /* Üst çubuktaki arama kutusu (her sayfada) */
 .ust-arama .form-control {

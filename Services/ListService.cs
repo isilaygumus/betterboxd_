@@ -80,6 +80,7 @@ public class ListService
                     {
                         MovieId = lm.MovieId,
                         Title = lm.Movie.Title,
+                        Director = lm.Movie.Director,
                         Year = lm.Movie.Year,
                         Rating = lm.Movie.Rating,
                         PosterUrl = lm.Movie.PosterUrl,

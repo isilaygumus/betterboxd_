@@ -6,8 +6,6 @@
 
 <div class="text-light">
 
-    <a asp-page="/Profil" class="small text-secondary text-decoration-none">← Profilim</a>
-
     @if (!string.IsNullOrEmpty(Model.Message))
     {
         <div class="alert alert-success mt-3" role="status">@Model.Message</div>
@@ -44,26 +42,23 @@
     }
     else
     {
-        <div class="row row-cols-3 row-cols-md-5 row-cols-lg-6 g-3">
+        @* Ana sayfadaki film kartı (_FilmKarti): üstüne gelince afişin etrafı yeşil olur *@
+        <div class="row g-3">
             @foreach (var m in Model.List.Movies)
             {
-                <div class="col">
-                    <a asp-page="/Movies/Details" asp-route-id="@m.MovieId" class="text-decoration-none text-reset">
-                        @if (!string.IsNullOrEmpty(m.PosterUrl))
+                <div class="col-4 col-md-3 col-lg-2">
+                    @* Kart sütunun tüm yüksekliğini kaplıyor (h-100); Çıkar düğmesi kartın altında kalsın diye ayrı kutuda *@
+                    <div>
+                        <partial name="_FilmKarti" model="@(new betterboxd_web.Models.Movie
                         {
-                            <img src="@m.PosterUrl" alt="@m.Title afişi" loading="lazy"
-                                 class="img-fluid rounded" style="width:100%; aspect-ratio:2/3; object-fit:cover;">
-                        }
-                        else
-                        {
-                            <div class="rounded d-flex align-items-center justify-content-center bg-secondary"
-                                 style="aspect-ratio:2/3;">
-                                <span class="text-white-50 small">Afiş yok</span>
-                            </div>
-                        }
-                        <div class="small mt-1 text-truncate">@m.Title</div>
-                        <div class="small text-secondary">★ @m.Rating.ToString("0.0") · @m.Year</div>
-                    </a>
+                            Id = m.MovieId,
+                            Title = m.Title,
+                            Year = m.Year,
+                            Director = m.Director,
+                            Rating = m.Rating,
+                            PosterUrl = m.PosterUrl
+                        })" />
+                    </div>
 
                     <form method="post" asp-page-handler="RemoveMovie" asp-route-id="@Model.List.Id"
                           asp-route-movieId="@m.MovieId" class="mt-1">

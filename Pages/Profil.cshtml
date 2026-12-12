@@ -7,58 +7,155 @@
 
 
 <div class="container text-light mt-5">
-    
+
+    @* Kullanıcı bilgileri ve sayılar *@
     <div class="row align-items-center pb-4 mb-5 border-bottom border-secondary">
-        
+
         <div class="col-md-2 text-center mb-3 mb-md-0">
-            <div class="profile-avatar-placeholder rounded-circle bg-secondary d-flex align-items-center justify-content-center mx-auto" style="width: 100px; height: 100px;">
-                <span class="fs-1 text-white">@(Model.Username?.Substring(0, 1).ToUpper() ?? "U")</span>
+            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mx-auto" style="width: 100px; height: 100px;">
+                <span class="fs-1 text-white">@(string.IsNullOrEmpty(Model.Username) ? "?" : Model.Username[..1].ToUpper())</span>
             </div>
         </div>
 
-        
-        <div class="col-md-7">
-            <h3 class="card-title mb-1 text-custom-label fw-bold">@(Model.Username ?? "Kullanıcı Adı")</h3>
-            <p class="text-muted mb-3">@@@(Model.Username?.ToLower() ?? "kullanici")</p>
-            <p class="bio-text text-light">@(Model.Bio ?? "Henüz bir biyografi eklenmedi...")</p>
+        <div class="col-md-6">
+            <h3 class="mb-1 text-custom-label fw-bold">@Model.Username</h3>
+            @if (!string.IsNullOrEmpty(Model.Email))
+            {
+                <p class="text-secondary mb-0">@Model.Email</p>
+            }
         </div>
 
-        
-        <div class="col-md-3 text-md-end mt-3 mt-md-0">
-   
-            <a asp-page="/EditProfile" class="btn btn-outline-light btn-sm px-4 py-2 btn-custom-submit  rounded-pill">Edit Profile</a>
-           
+        <div class="col-md-4 mt-3 mt-md-0">
+            <div class="d-flex justify-content-md-end gap-4 text-center">
+                @* İzlenen: İzlendi işaretli ya da yorumlanan film sayısı; Yorum: yazılı yorum sayısı *@
+                <div>
+                    <div class="fs-4 fw-bold text-light">@Model.WatchedCount</div>
+                    <div class="small text-uppercase text-secondary">İzlenen</div>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold text-light">@Model.CommentCount</div>
+                    <div class="small text-uppercase text-secondary">Yorum</div>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold text-light">@Model.MyLists.Count</div>
+                    <div class="small text-uppercase text-secondary">Liste</div>
+                </div>
+            </div>
+            <form method="post" asp-page-handler="Logout" class="mt-3 text-md-end">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-4 rounded-pill">Çıkış Yap</button>
+            </form>
         </div>
-         <form method="post" asp-page-handler="Logout" class="mt-2">
-                <button type="submit" class="btn btn-outline-danger btn-sm px-4 py-2 rounded-pill">Çıkış Yap</button>
-         </form>
     </div>
 
-    
-    <div class="profile-body">
-        <h4 class="card-title mb-4 text-custom-label fw-bold text-uppercase tracking-wider">Favoriler</h4>
+    @* Favori filmler: en fazla 4, her ekranda tek satır (Letterboxd'daki gibi) *@
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3">
+            <h4 class="mb-0 text-custom-label fw-bold text-uppercase">Favori filmler</h4>
+        </div>
 
-        <div class="row g-3 movie-list">
-            @if (Model.FavoriteMovies != null && Model.FavoriteMovies.Any())
-            @* 
-               
-            *@
-            {
-                
-            }
-            else
-            {
-                
-                @for (int i = 1; i <= 4; i++)
+        @if (!Model.Favorites.Any())
+        {
+            <p class="text-white-50 small">Henüz favori filmin yok. Film detay sayfalarından <strong>♡ Favorilere ekle</strong> ile en fazla 4 film seçebilirsin.</p>
+        }
+        else
+        {
+            <div class="row g-2 g-md-3">
+                @foreach (var f in Model.Favorites)
                 {
-                    <div class="col-6 col-sm-3">
-                        <div class="favorite-slot rounded bg-dark border border-secondary d-flex align-items-center justify-content-center text-muted" style="height: 220px;">
-                            <span class="small">Movie @i</span>
-                        </div>
+                    <div class="col-3">
+                        <a asp-page="/Movies/Details" asp-route-id="@f.Id" title="@f.Title (@f.Year)">
+                            @if (!string.IsNullOrEmpty(f.PosterUrl))
+                            {
+                                <img src="@f.PosterUrl" alt="@f.Title afişi" loading="lazy" class="izlenen-afis">
+                            }
+                            else
+                            {
+                                <div class="izlenen-afis bg-secondary d-flex align-items-end p-2 small text-light">@f.Title</div>
+                            }
+                        </a>
                     </div>
                 }
-            }
+            </div>
+        }
+    </div>
+
+    @* Son izlenenler: en son izlenen filmler, puan verildiyse altında kullanıcının puanı *@
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3">
+            <h4 class="mb-0 text-custom-label fw-bold text-uppercase">Son izlenenler <span class="text-secondary fw-normal fs-6">@Model.WatchedCount film</span></h4>
         </div>
+
+        @if (!Model.RecentWatched.Any())
+        {
+            <p class="text-white-50 small">Henüz izlediğin film yok. Film sayfalarında <strong>İzlendi</strong>'ye bastığında burada görünür.</p>
+        }
+        else
+        {
+            <div class="row g-2">
+                @foreach (var r in Model.RecentWatched)
+                {
+                    <div class="col-4 col-md-2">
+                        <a asp-page="/Movies/Details" asp-route-id="@r.Movie.Id" title="@r.Movie.Title (@r.Movie.Year)" class="text-decoration-none">
+                            @if (!string.IsNullOrEmpty(r.Movie.PosterUrl))
+                            {
+                                <img src="@r.Movie.PosterUrl" alt="@r.Movie.Title afişi" loading="lazy" class="izlenen-afis">
+                            }
+                            else
+                            {
+                                <div class="izlenen-afis bg-secondary d-flex align-items-end p-1 small text-light">@r.Movie.Title</div>
+                            }
+                            @if (r.Rating is decimal puan)
+                            {
+                                <div class="small puan-yildiz mt-1">★ @puan.ToString("0.0")</div>
+                            }
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    @* Son yorumlar: sadece yazılı yorumu olanlar *@
+    <div>
+        <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3">
+            <h4 class="mb-0 text-custom-label fw-bold text-uppercase">Son yorumlar <span class="text-secondary fw-normal fs-6">@Model.CommentCount yorum</span></h4>
+        </div>
+
+        @if (!Model.RecentReviews.Any())
+        {
+            <p class="text-white-50 small">Henüz yorum yazmadın. Film detay sayfalarından puan verip yorum yazabilirsin.</p>
+        }
+        else
+        {
+            @foreach (var r in Model.RecentReviews)
+            {
+                <div class="d-flex gap-3 py-3 border-bottom border-secondary">
+                    <a asp-page="/Movies/Details" asp-route-id="@r.MovieId" class="flex-shrink-0">
+                        @if (!string.IsNullOrEmpty(r.Movie.PosterUrl))
+                        {
+                            <img src="@r.Movie.PosterUrl" alt="@r.Movie.Title afişi" loading="lazy"
+                                 class="rounded yorum-afis">
+                        }
+                        else
+                        {
+                            <div class="rounded bg-secondary yorum-afis"></div>
+                        }
+                    </a>
+                    <div class="flex-grow-1">
+                        <a asp-page="/Movies/Details" asp-route-id="@r.MovieId" class="text-light fw-bold text-decoration-none">@r.Movie.Title</a>
+                        <span class="text-secondary small ms-1">@r.Movie.Year</span>
+                        <div class="small">
+                            <span class="puan-yildiz">★ @r.Rating.ToString("0.0")</span>
+                            <span class="text-secondary ms-2">@r.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(r.Comment))
+                        {
+                            <p class="mb-0 mt-1 text-white-50 yorum-metni">@r.Comment</p>
+                        }
+                    </div>
+                </div>
+            }
+        }
     </div>
 
     @* İzleme listesi: sayı, ilk 6 afiş ve tam listeye bağlantı *@
@@ -139,21 +236,35 @@
 
 <style>
     body {
-        background-color: #1b2228 !important; 
+        background-color: #1b2228 !important;
         color: #9ab;
     }
     .text-custom-label {
         color: #fff;
     }
-    .favorite-slot {
-        transition: transform 0.2s ease, border-color 0.2s ease;
-        cursor: pointer;
-       
-        
+    .yorum-afis {
+        width: 60px;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        display: block;
     }
-    .favorite-slot:hover {
-        transform: scale(1.03);
-            border-color: #00c030 !important; 
-            
+    .puan-yildiz {
+        color: #00c030;
+    }
+    /* Son izlenenler afişi: ana sayfadaki kart gibi üstüne gelince yeşil çerçeve */
+    .izlenen-afis {
+        display: block;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: 4px;
+        border: 2px solid transparent;
+        box-shadow: inset 0 0 0 1px rgba(221, 238, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .izlenen-afis:hover {
+        border-color: #00c030;
+    }
+    .yorum-metni {
+        white-space: pre-line;
     }
 </style>

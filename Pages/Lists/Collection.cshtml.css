@@ -1,0 +1,5 @@
+/* Oscar kazananı: afişin etrafı sarı (üstüne gelince de sarı kalır) */
+.kazanan ::deep .afis,
+.kazanan ::deep .afis:hover {
+    border-color: #f5c518;
+}

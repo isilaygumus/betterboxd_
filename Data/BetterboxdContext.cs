@@ -15,6 +15,8 @@ public class BetterboxdContext : IdentityDbContext<IdentityUser>
     public DbSet<Genre> Genres { get; set; }
     public DbSet<Review> Reviews { get; set; }
     public DbSet<WatchlistItem> WatchlistItems { get; set; }
+    public DbSet<FavoriteMovie> FavoriteMovies { get; set; }
+    public DbSet<WatchedMovie> WatchedMovies { get; set; }
     public DbSet<MovieList> Lists { get; set; }
     public DbSet<ListMovie> ListMovies { get; set; }
 
@@ -36,6 +38,22 @@ public class BetterboxdContext : IdentityDbContext<IdentityUser>
             e.HasOne(w => w.User).WithMany().HasForeignKey(w => w.UserId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(w => w.Movie).WithMany().HasForeignKey(w => w.MovieId).OnDelete(DeleteBehavior.Cascade);
 
+        });
+
+        // Aynı film bir kullanıcının favorilerine iki kez eklenemesin
+        modelBuilder.Entity<FavoriteMovie>(e =>
+        {
+            e.HasIndex(f => new { f.UserId, f.MovieId }).IsUnique();
+            e.HasOne(f => f.User).WithMany().HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(f => f.Movie).WithMany().HasForeignKey(f => f.MovieId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Aynı film bir kullanıcı için bir kez "izlendi" olarak işaretlenir
+        modelBuilder.Entity<WatchedMovie>(e =>
+        {
+            e.HasIndex(w => new { w.UserId, w.MovieId }).IsUnique();
+            e.HasOne(w => w.User).WithMany().HasForeignKey(w => w.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(w => w.Movie).WithMany().HasForeignKey(w => w.MovieId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Review>(e =>
