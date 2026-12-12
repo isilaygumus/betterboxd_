@@ -7,6 +7,7 @@ namespace betterboxd_web.Models
 
     {
         public int Id { get; set; }
+        public int? TmdbId { get; set; }
 
         [Required]
         [StringLength(150)]
@@ -28,6 +29,9 @@ namespace betterboxd_web.Models
         // Afiş resminin internet adresi (TMDB). Boş olabilir.
         [StringLength(300)]
         public string? PosterUrl { get; set; }
+
+        [StringLength(2000)]
+        public string? Description { get; set; }
 
         // Yabancı anahtar (foreign key)
         public int GenreId { get; set; }

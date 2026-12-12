@@ -1,0 +1,83 @@
+﻿@page "{id:int}"
+@model betterboxd_web.Pages.Admin.Movies.EditModel
+@{
+    ViewData["Title"] = "Edit Movie · Admin";
+}
+
+<div class="admin text-light" data-bs-theme="dark" style="max-width:720px;">
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <h1 class="h4 mb-0">Edit Movie</h1>
+    </div>
+
+    @if (Model.TmdbId != null)
+    {
+        <p class="text-secondary small">TMDB ID: @Model.TmdbId (değiştirilemez)</p>
+    }
+
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
+
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="Input.Title" class="form-label"></label>
+                <input asp-for="Input.Title" class="form-control" />
+                <span asp-validation-for="Input.Title" class="text-warning small"></span>
+            </div>
+
+            <div class="col-md-8">
+                <label asp-for="Input.Director" class="form-label"></label>
+                <input asp-for="Input.Director" class="form-control" />
+                <span asp-validation-for="Input.Director" class="text-warning small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Input.Year" class="form-label"></label>
+                <input asp-for="Input.Year" class="form-control" type="number" min="1888" max="2100" />
+                <span asp-validation-for="Input.Year" class="text-warning small"></span>
+            </div>
+
+            <div class="col-md-8">
+                <label asp-for="Input.GenreId" class="form-label"></label>
+                <select asp-for="Input.GenreId" asp-items="Model.Turler" class="form-select">
+                    <option value="0">Tür seç</option>
+                </select>
+                <span asp-validation-for="Input.GenreId" class="text-warning small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Input.Rating" class="form-label"></label>
+                @if (Model.PuanKilitli)
+                {
+                    <input asp-for="Input.Rating" class="form-control" readonly />
+                    <div class="form-text text-secondary">Yorumların ortalamasından hesaplanıyor.</div>
+                }
+                else
+                {
+                    <input asp-for="Input.Rating" class="form-control" type="number" step="0.1" min="0" max="5" />
+                }
+                <span asp-validation-for="Input.Rating" class="text-warning small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Input.PosterUrl" class="form-label"></label>
+                <input asp-for="Input.PosterUrl" class="form-control" />
+                <span asp-validation-for="Input.PosterUrl" class="text-warning small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Input.Description" class="form-label"></label>
+                <textarea asp-for="Input.Description" class="form-control" rows="5"></textarea>
+                <span asp-validation-for="Input.Description" class="text-warning small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-page="Index" class="btn btn-outline-light">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
