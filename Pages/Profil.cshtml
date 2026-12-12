@@ -60,6 +60,80 @@
             }
         </div>
     </div>
+
+    @* İzleme listesi: sayı, ilk 6 afiş ve tam listeye bağlantı *@
+    <div class="mt-5">
+        <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3">
+            <h4 class="mb-0 text-custom-label fw-bold text-uppercase">İzleme listem <span class="text-secondary fw-normal fs-6">@Model.Watchlist.Count film</span></h4>
+            @if (Model.Watchlist.Any())
+            {
+                <a asp-page="/Watchlist/Index" class="small text-secondary text-decoration-none">Tümünü gör →</a>
+            }
+        </div>
+
+        @if (!Model.Watchlist.Any())
+        {
+            <p class="text-white-50 small">İzleme listen boş. Film detay sayfalarından <strong>İzleme listeme ekle</strong> ile film ekleyebilirsin.</p>
+        }
+        else
+        {
+            <div class="row row-cols-3 row-cols-md-6 g-2">
+                @foreach (var m in Model.Watchlist.Take(6))
+                {
+                    <div class="col">
+                        <a asp-page="/Movies/Details" asp-route-id="@m.MovieId" title="@m.Title">
+                            @if (!string.IsNullOrEmpty(m.PosterUrl))
+                            {
+                                <img src="@m.PosterUrl" alt="@m.Title afişi" loading="lazy"
+                                     class="rounded" style="width:100%; aspect-ratio:2/3; object-fit:cover;">
+                            }
+                            else
+                            {
+                                <div class="rounded bg-secondary d-flex align-items-center justify-content-center small text-white-50 p-1 text-center"
+                                     style="aspect-ratio:2/3;">@m.Title</div>
+                            }
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    @* Kullanıcının kendi listeleri *@
+    <div class="mt-5">
+        <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3">
+            <h4 class="mb-0 text-custom-label fw-bold text-uppercase">Listelerim <span class="text-secondary fw-normal fs-6">@Model.MyLists.Count liste</span></h4>
+            <a asp-page="/Lists/Create" class="btn btn-success btn-sm">+ Yeni liste</a>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-success" role="status">@Model.Message</div>
+        }
+
+        @if (!Model.MyLists.Any())
+        {
+            <p class="text-white-50 small">Henüz listen yok. Bir liste oluştur, sonra film detay sayfalarından <strong>Listeye ekle</strong> ile film ekle.</p>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+                @foreach (var l in Model.MyLists)
+                {
+                    <div class="col">
+                        <partial name="_ListeKarti" model="@(new betterboxd_web.Pages.Shared.ListeKartiModel
+                        {
+                            Title = l.Name,
+                            Url = Url.Page("/Lists/Details", new { id = l.Id })!,
+                            MovieCount = l.MovieCount,
+                            Description = l.Description,
+                            Posters = Model.ListPosters.TryGetValue(l.Id, out var p) ? p : new()
+                        })" />
+                    </div>
+                }
+            </div>
+        }
+    </div>
 </div>
 
 

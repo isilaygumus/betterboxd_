@@ -47,6 +47,20 @@ public class ListService
             })
             .ToListAsync();
 
+    // Liste kartlarında gösterilecek ilk birkaç afiş (liste id -> afiş adresleri)
+    public async Task<Dictionary<int, List<string>>> GetPreviewPostersAsync(string userId, int perList = 5)
+    {
+        var rows = await _context.ListMovies
+            .Where(lm => lm.MovieList.UserId == userId && lm.Movie.PosterUrl != null)
+            .OrderBy(lm => lm.AddedAt)
+            .Select(lm => new { lm.MovieListId, lm.Movie.PosterUrl })
+            .ToListAsync();
+
+        return rows
+            .GroupBy(r => r.MovieListId)
+            .ToDictionary(g => g.Key, g => g.Take(perList).Select(r => r.PosterUrl!).ToList());
+    }
+
     public async Task<(ListResult Result, ListDetailDto? List)> GetByIdAsync(string userId, int listId)
     {
         var (result, _) = await FindOwnedAsync(userId, listId);

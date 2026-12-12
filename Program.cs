@@ -23,6 +23,7 @@ builder.Services.AddHttpClient<TmdbService>(client =>
     client.BaseAddress = new Uri("https://api.themoviedb.org/3/"));
 builder.Services.AddScoped<WatchlistService>();
 builder.Services.AddScoped<ListService>();
+builder.Services.AddScoped<CuratedListService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {

@@ -1,0 +1,38 @@
+@page
+@model betterboxd_web.Pages.Lists.IndexModel
+@using betterboxd_web.Pages.Shared
+@{
+    ViewData["Title"] = "Listeler";
+}
+
+<div class="text-light">
+
+    <h1 class="h4 mb-1">Listeler</h1>
+    <p class="text-secondary small mb-4">Oscar adayları, türler, yönetmenler ve dönemlere göre hazır listeler.</p>
+
+    @if (!Model.Lists.Any())
+    {
+        <p class="text-white-50">Henüz film olmadığı için liste yok.</p>
+    }
+
+    @foreach (var bolum in Model.Lists.GroupBy(l => l.Section))
+    {
+        <h2 class="h6 text-uppercase text-secondary border-bottom border-secondary pb-2 mb-3 mt-4">@bolum.Key</h2>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+            @foreach (var l in bolum)
+            {
+                <div class="col">
+                    <partial name="_ListeKarti" model="@(new ListeKartiModel
+                    {
+                        Title = l.Title,
+                        Url = Url.Page("/Lists/Collection", new { kind = l.Kind, key = l.Key })!,
+                        MovieCount = l.Movies.Count,
+                        Posters = l.Movies.Where(m => m.PosterUrl != null).Take(5).Select(m => m.PosterUrl!).ToList()
+                    })" />
+                </div>
+            }
+        </div>
+    }
+
+</div>

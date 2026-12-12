@@ -1,0 +1,25 @@
+@model betterboxd_web.Pages.Shared.ListeKartiModel
+
+<a href="@Model.Url" class="liste-karti text-decoration-none text-reset d-block">
+    @* Letterboxd tarzı üst üste binen 5 afiş; boş yerler gri kutu *@
+    <div class="afis-yigini" aria-hidden="true">
+        @for (var i = 0; i < 5; i++)
+        {
+            if (i < Model.Posters.Count)
+            {
+                <img src="@Model.Posters[i]" alt="" loading="lazy" style="z-index:@(5 - i)" />
+            }
+            else
+            {
+                <span class="bos-afis" style="z-index:@(5 - i)"></span>
+            }
+        }
+    </div>
+
+    <h3 class="h6 mt-2 mb-1 text-light">@Model.Title</h3>
+    <div class="small text-secondary">@Model.MovieCount film</div>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="small text-white-50 mt-1 mb-0 liste-aciklama">@Model.Description</p>
+    }
+</a>
