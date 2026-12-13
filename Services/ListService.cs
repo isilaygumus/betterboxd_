@@ -47,6 +47,13 @@ public class ListService
             })
             .ToListAsync();
 
+    // Filmin bulunduğu, kullanıcıya ait listelerin id'leri
+    public async Task<List<int>> GetListIdsWithMovieAsync(string userId, int movieId) =>
+        await _context.ListMovies
+            .Where(lm => lm.MovieId == movieId && lm.MovieList.UserId == userId)
+            .Select(lm => lm.MovieListId)
+            .ToListAsync();
+
     // Liste kartlarında gösterilecek ilk birkaç afiş (liste id -> afiş adresleri)
     public async Task<Dictionary<int, List<string>>> GetPreviewPostersAsync(string userId, int perList = 5)
     {

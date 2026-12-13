@@ -1,4 +1,4 @@
-using betterboxd_web.Data;
+﻿using betterboxd_web.Data;
 using betterboxd_web.Models;
 using betterboxd_web.Helpers;
 using Microsoft.AspNetCore.Mvc;
@@ -280,10 +280,7 @@ public class DetailsModel : PageModel
         if (!await _context.Movies.AnyAsync(m => m.Id == id)) return NotFound();
 
         var myLists = await _lists.GetMineAsync(userId);
-        var current = (await _context.ListMovies
-            .Where(lm => lm.MovieId == id && lm.MovieList.UserId == userId)
-            .Select(lm => lm.MovieListId)
-            .ToListAsync()).ToHashSet();
+        var current = (await _lists.GetListIdsWithMovieAsync(userId, id)).ToHashSet();
         var selected = listIds.Where(l => myLists.Any(m => m.Id == l)).ToHashSet();
 
         var added = new List<string>();
@@ -355,10 +352,7 @@ public class DetailsModel : PageModel
             MyReview = Reviews.FirstOrDefault(r => r.UserId == userId);
             InWatchlist = await _watchlist.ContainsAsync(userId, id);
             MyLists = await _lists.GetMineAsync(userId);
-            ListIdsWithMovie = (await _context.ListMovies
-                .Where(lm => lm.MovieId == id && lm.MovieList.UserId == userId)
-                .Select(lm => lm.MovieListId)
-                .ToListAsync()).ToHashSet();
+            ListIdsWithMovie = (await _lists.GetListIdsWithMovieAsync(userId, id)).ToHashSet();
             IsFavorite = await _favorites.ContainsAsync(userId, id);
             IsWatched = MyReview is not null || await _watched.IsMarkedAsync(userId, id);
             FavoritesFull = !IsFavorite && await _favorites.CountAsync(userId) >= FavoriteService.MaxFavorites;
