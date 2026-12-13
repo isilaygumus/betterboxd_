@@ -1,0 +1,39 @@
+@page "/Lists/{kind}/{key?}"
+@model betterboxd_web.Pages.Lists.CollectionModel
+@{
+    ViewData["Title"] = Model.List.Title;
+}
+
+<div class="text-light">
+
+    <div class="mt-2 mb-3 pb-3 border-bottom border-secondary">
+        <h1 class="h3 mb-1">@Model.List.Title</h1>
+        <div class="small text-secondary">@Model.List.Movies.Count film</div>
+        @if (!string.IsNullOrWhiteSpace(Model.List.Description))
+        {
+            <p class="text-white-50 mt-2 mb-0">@Model.List.Description</p>
+        }
+    </div>
+
+    @* Ana sayfadaki film kartı (_FilmKarti): üstüne gelince afişin etrafı yeşil olur *@
+    <div class="row g-3">
+        @foreach (var m in Model.List.Movies)
+        {
+            <div class="col-4 col-md-3 col-lg-2">
+                @* Oscar kazananının afişi sarı çerçeveli (Collection.cshtml.css) *@
+                <div class="h-100 @(m.Winner ? "kazanan" : "")">
+                    <partial name="_FilmKarti" model="@(new betterboxd_web.Models.Movie
+                    {
+                        Id = m.MovieId,
+                        Title = m.Title,
+                        Year = m.Year,
+                        Director = m.Director,
+                        Rating = m.Rating,
+                        PosterUrl = m.PosterUrl
+                    })" />
+                </div>
+            </div>
+        }
+    </div>
+
+</div>

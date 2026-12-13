@@ -24,6 +24,7 @@ public class ListMovieDto
 {
     public int MovieId { get; set; }
     public string Title { get; set; } = null!;
+    public string Director { get; set; } = "";
     public int Year { get; set; }
     public decimal Rating { get; set; }
     public string? PosterUrl { get; set; }

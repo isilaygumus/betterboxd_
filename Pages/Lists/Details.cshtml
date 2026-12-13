@@ -1,0 +1,72 @@
+@page "{id:int}"
+@model betterboxd_web.Pages.Lists.DetailsModel
+@{
+    ViewData["Title"] = Model.List.Name;
+}
+
+<div class="text-light">
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success mt-3" role="status">@Model.Message</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-warning mt-3" role="alert">@Model.ErrorMessage</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-start gap-3 mt-2 mb-3 pb-3 border-bottom border-secondary">
+        <div>
+            <h1 class="h3 mb-1">@Model.List.Name</h1>
+            <div class="small text-secondary">
+                @Model.List.Movies.Count film · @Model.List.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy") tarihinde oluşturuldu
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.List.Description))
+            {
+                <p class="text-white-50 mt-2 mb-0" style="white-space:pre-line; max-width:700px;">@Model.List.Description</p>
+            }
+        </div>
+
+        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.List.Id"
+              onsubmit="return confirm('Bu liste silinsin mi?');">
+            <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Listeyi sil</button>
+        </form>
+    </div>
+
+    @if (!Model.List.Movies.Any())
+    {
+        <p class="text-white-50">
+            Bu listede henüz film yok. Film detay sayfalarındaki <strong>Listeye ekle</strong> kutusundan bu listeyi seçebilirsin.
+        </p>
+        <a asp-page="/Index" class="btn btn-success">Filmlere göz at</a>
+    }
+    else
+    {
+        @* Ana sayfadaki film kartı (_FilmKarti): üstüne gelince afişin etrafı yeşil olur *@
+        <div class="row g-3">
+            @foreach (var m in Model.List.Movies)
+            {
+                <div class="col-4 col-md-3 col-lg-2">
+                    @* Kart sütunun tüm yüksekliğini kaplıyor (h-100); Çıkar düğmesi kartın altında kalsın diye ayrı kutuda *@
+                    <div>
+                        <partial name="_FilmKarti" model="@(new betterboxd_web.Models.Movie
+                        {
+                            Id = m.MovieId,
+                            Title = m.Title,
+                            Year = m.Year,
+                            Director = m.Director,
+                            Rating = m.Rating,
+                            PosterUrl = m.PosterUrl
+                        })" />
+                    </div>
+
+                    <form method="post" asp-page-handler="RemoveMovie" asp-route-id="@Model.List.Id"
+                          asp-route-movieId="@m.MovieId" class="mt-1">
+                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">Çıkar</button>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+
+</div>

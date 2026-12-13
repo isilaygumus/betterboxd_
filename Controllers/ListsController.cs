@@ -24,6 +24,11 @@ public class ListsController : ControllerBase
     public async Task<List<ListSummaryDto>> GetMine() =>
         await _lists.GetMineAsync(UserId);
 
+    // GET with-movie/5: bu filmin bulunduğu kendi listelerimin id'leri (mobilde "Listeye ekle" için)
+    [HttpGet("with-movie/{movieId:int}")]
+    public async Task<List<int>> GetListIdsWithMovie(int movieId) =>
+        await _lists.GetListIdsWithMovieAsync(UserId, movieId);
+
     //GET id
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ListDetailDto>> GetById(int id)
@@ -58,7 +63,7 @@ public class ListsController : ControllerBase
     }
 
     //POST list id
-    [HttpPost("{id:int}/movies/{movie:int}")]
+    [HttpPost("{id:int}/movies/{movieId:int}")]
     public async Task<IActionResult> AddMovie(int id, int movieId)
     {
         var result = await _lists.AddMovieAsync(UserId, id, movieId);
@@ -66,7 +71,7 @@ public class ListsController : ControllerBase
     }
 
     //DELETE list id
-    [HttpDelete("{id:int}/movies/{movie:int}")]
+    [HttpDelete("{id:int}/movies/{movieId:int}")]
     public async Task<IActionResult> RemoveMovie(int id, int movieId)
     {
         var result = await _lists.RemoveMovieAsync(UserId, id, movieId);

@@ -1,0 +1,37 @@
+@page
+@model betterboxd_web.Pages.Lists.CreateModel
+@{
+    ViewData["Title"] = "Yeni liste";
+}
+
+<div class="text-light" style="max-width:600px;">
+
+    <h1 class="h4 mb-3">Yeni liste</h1>
+
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Name" class="form-label">Ad</label>
+            <input asp-for="Input.Name" class="form-control" maxlength="100" autofocus
+                   placeholder="Ör. Favori bilim kurgu filmlerim" />
+            <span asp-validation-for="Input.Name" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Description" class="form-label">Açıklama <span class="text-secondary">(isteğe bağlı)</span></label>
+            <textarea asp-for="Input.Description" class="form-control" rows="4" maxlength="500"></textarea>
+            <span asp-validation-for="Input.Description" class="text-danger small"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-page="/Profil" class="btn btn-outline-light">Vazgeç</a>
+        </div>
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

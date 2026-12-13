@@ -222,6 +222,34 @@ namespace betterboxd_web.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("betterboxd_web.Models.FavoriteMovie", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId");
+
+                    b.HasIndex("UserId", "MovieId")
+                        .IsUnique();
+
+                    b.ToTable("FavoriteMovies");
+                });
+
             modelBuilder.Entity("betterboxd_web.Models.Genre", b =>
                 {
                     b.Property<int>("Id")
@@ -376,6 +404,34 @@ namespace betterboxd_web.Migrations
                     b.ToTable("Reviews");
                 });
 
+            modelBuilder.Entity("betterboxd_web.Models.WatchedMovie", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("WatchedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId");
+
+                    b.HasIndex("UserId", "MovieId")
+                        .IsUnique();
+
+                    b.ToTable("WatchedMovies");
+                });
+
             modelBuilder.Entity("betterboxd_web.Models.WatchlistItem", b =>
                 {
                     b.Property<int>("Id")
@@ -455,6 +511,25 @@ namespace betterboxd_web.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("betterboxd_web.Models.FavoriteMovie", b =>
+                {
+                    b.HasOne("betterboxd_web.Models.Movie", "Movie")
+                        .WithMany()
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Movie");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("betterboxd_web.Models.ListMovie", b =>
                 {
                     b.HasOne("betterboxd_web.Models.Movie", "Movie")
@@ -497,6 +572,25 @@ namespace betterboxd_web.Migrations
                 });
 
             modelBuilder.Entity("betterboxd_web.Models.Review", b =>
+                {
+                    b.HasOne("betterboxd_web.Models.Movie", "Movie")
+                        .WithMany()
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Movie");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("betterboxd_web.Models.WatchedMovie", b =>
                 {
                     b.HasOne("betterboxd_web.Models.Movie", "Movie")
                         .WithMany()

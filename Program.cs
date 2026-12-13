@@ -26,7 +26,10 @@ builder.Services.AddHttpClient<TmdbService>(client =>
 });
 builder.Services.AddScoped<MovieImportService>();
 builder.Services.AddScoped<WatchlistService>();
+builder.Services.AddScoped<FavoriteService>();
+builder.Services.AddScoped<WatchedService>();
 builder.Services.AddScoped<ListService>();
+builder.Services.AddScoped<CuratedListService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -146,6 +149,22 @@ using (var scope = app.Services.CreateScope())
     {
         // TMDB anahtarı yoksa ya da internet kapalıysa uygulama yine açılsın
         app.Logger.LogWarning(ex, "Filmler TMDB'den otomatik aktarılamadı.");
+    }
+}
+
+// Lists sayfasındaki hazır listelerin filmleri: eksik olanları TMDB'den ekle
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        await CuratedSeed.EnsureAsync(
+            scope.ServiceProvider.GetRequiredService<BetterboxdContext>(),
+            scope.ServiceProvider.GetRequiredService<MovieImportService>(),
+            app.Logger);
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "Hazır liste filmleri TMDB'den aktarılamadı.");
     }
 }
 

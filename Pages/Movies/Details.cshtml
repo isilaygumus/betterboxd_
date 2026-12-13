@@ -5,10 +5,13 @@
     var stars = (int)Math.Round(Model.Movie.Rating);
 }
 <div class="text-light">
-<a asp-page="/Index" class="text-decoration-none mb-3 d-inline-block">← Ana sayfaya dön</a>
     @if (!string.IsNullOrEmpty(Model.Message))
     {
         <div class="alert alert-success" role="status">@Model.Message</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-warning" role="alert">@Model.ErrorMessage</div>
     }
 
 <div class="row g-4">
@@ -70,46 +73,129 @@
             <dd class="col-sm-9">@Model.Movie.AddedDate.ToLocalTime().ToString("dd.MM.yyyy")</dd>
         </dl>
 
-            <!-- İzleme listesi ve özel listeler -->
-            <div class="d-flex flex-wrap gap-2 align-items-center">
+            @* Eylem paneli (Letterboxd tarzı): İzlendi · Favori · İzleme listesi, altında listeye ekleme *@
+            <div class="eylem-paneli">
                 @if (!Model.IsLoggedIn)
                 {
-                    <span class="text-white-50">
-                        İzleme listesine eklemek için <a asp-page="/Account/Login">giriş yap</a>.
-                    </span>
+                    <div class="eylem-alt text-center">
+                        İzlendi, favori ve listeler için <a asp-page="/Account/Login">giriş yap</a>.
+                    </div>
                 }
                 else
                 {
-                    if (Model.InWatchlist)
-                    {
-                        <form method="post" asp-page-handler="RemoveFromWatchlist" asp-route-id="@Model.Movie.Id">
-                            <button type="submit" class="btn btn-outline-secondary">✓ İzleme listemde · Çıkar</button>
-                        </form>
-                    }
-                    else
-                    {
-                        <form method="post" asp-page-handler="AddToWatchlist" asp-route-id="@Model.Movie.Id">
-                            <button type="submit" class="btn btn-success">+ İzleme listeme ekle</button>
-                        </form>
-                    }
+                    <div class="eylem-satir">
+                        @* İzlendi: tıklanınca küçük kart açılır; puan ve yorum isteğe bağlı *@
+                        <div class="kart-kutu">
+                            <button type="button" class="eylem @(Model.IsWatched ? "aktif izlendi" : "")" data-kart="izlendiKart"
+                                    aria-haspopup="true" aria-expanded="false" aria-controls="izlendiKart" title="İzlendi">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" /><circle cx="12" cy="12" r="3" /></svg>
+                                <span>İzlendi</span>
+                            </button>
 
-                    if (Model.MyLists.Any())
-                    {
-                        <form method="post" asp-page-handler="AddToList" asp-route-id="@Model.Movie.Id" class="d-flex gap-2">
-                            <select name="listId" class="form-select" style="max-width:260px;" aria-label="Listeye ekle">
-                                <option value="">Listeye ekle...</option>
-                                @foreach (var l in Model.MyLists)
+                            <div id="izlendiKart" class="acilir-kart izlendi-kart" hidden="@(!Model.WatchedCardOpen)">
+                                @if (Model.MyReview is not null)
                                 {
-                                    <option value="@l.Id">@(l.Name + " (" + l.MovieCount + " film)")</option>
+                                    var mr = Model.MyReview;
+                                    var mrs = (int)Math.Floor(mr.Rating);
+                                    <div class="kart-baslik">İzledin</div>
+                                    <div class="puan-yildiz salt" aria-label="Puanın: @mr.Rating / 5">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <span class="yildiz @(i <= mrs ? "dolu" : i - 0.5m == mr.Rating ? "yarim" : "")">★</span>
+                                        }
+                                        <span class="puan-yazi">@mr.Rating.ToString("0.#")</span>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(mr.Comment))
+                                    {
+                                        <p class="kart-yorum">@mr.Comment</p>
+                                    }
+                                    <p class="kart-not">Değiştirmek için Yorumlar bölümünden kendi yorumunu sil.</p>
                                 }
-                            </select>
-                            <button type="submit" class="btn btn-outline-light">Ekle</button>
+                                else
+                                {
+                                    <form method="post" asp-page-handler="AddReview" asp-route-id="@Model.Movie.Id">
+                                        <div class="kart-baslik">@(Model.IsWatched ? "İzledin" : "İzlendi olarak kaydet")</div>
+                                        <div asp-validation-summary="ModelOnly" class="kart-hata"></div>
+
+                                        <label class="kart-etiket">Puan <span>(isteğe bağlı)</span></label>
+                                        <div class="puan-yildiz" id="puanYildiz" role="radiogroup" aria-label="Puan">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <span class="yildiz" data-i="@i">★</span>
+                                            }
+                                            <span class="puan-yazi" id="puanYazi"></span>
+                                        </div>
+                                        <input type="hidden" asp-for="Input.RatingHalves" id="puanInput" />
+                                        <span asp-validation-for="Input.RatingHalves" class="kart-hata"></span>
+
+                                        <label asp-for="Input.Comment" class="kart-etiket">Yorum <span>(isteğe bağlı, puanla birlikte)</span></label>
+                                        <textarea asp-for="Input.Comment" id="commentBox" class="kart-metin" rows="4" maxlength="1000" placeholder="Yorumunu yaz…"></textarea>
+                                        <div class="kart-sayac"><span asp-validation-for="Input.Comment" class="kart-hata"></span><span><span id="commentCount">0</span> / 1000</span></div>
+
+                                        <button type="submit" class="kart-kaydet">Kaydet</button>
+                                    </form>
+                                    @if (Model.IsWatched)
+                                    {
+                                        <form method="post" asp-page-handler="UnmarkWatched" asp-route-id="@Model.Movie.Id">
+                                            <button type="submit" class="kart-ikincil">İzlendi işaretini kaldır</button>
+                                        </form>
+                                    }
+                                }
+                            </div>
+                        </div>
+
+                        @* Favori: en fazla 4 film, profilin en üstünde *@
+                        <form method="post" asp-page-handler="@(Model.IsFavorite ? "RemoveFromFavorites" : "AddToFavorites")" asp-route-id="@Model.Movie.Id">
+                            <button type="submit" class="eylem @(Model.IsFavorite ? "aktif favori" : "")" disabled="@Model.FavoritesFull"
+                                    title="@(Model.IsFavorite ? "Favorilerden çıkar" : Model.FavoritesFull ? "En fazla 4 favori film seçebilirsin" : "Favorilere ekle")">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
+                                <span>@(Model.FavoritesFull ? "Favoriler dolu" : "Favori")</span>
+                            </button>
                         </form>
-                    }
-                    else
-                    {
-                        <span class="text-white-50">Henüz listen yok, <a href="/Lists">liste oluştur</a>.</span>
-                    }
+
+                        <form method="post" asp-page-handler="@(Model.InWatchlist ? "RemoveFromWatchlist" : "AddToWatchlist")" asp-route-id="@Model.Movie.Id">
+                            <button type="submit" class="eylem @(Model.InWatchlist ? "aktif izlenecek" : "")"
+                                    title="@(Model.InWatchlist ? "İzleme listesinden çıkar" : "İzleme listesine ekle")">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                                <span>İzleme listesi</span>
+                            </button>
+                        </form>
+
+                        @* Listeye ekle: tıklanınca küçük kart açılır; birden fazla liste seçilebilir, yeni liste de oluşturulabilir *@
+                        <div class="kart-kutu">
+                            <button type="button" class="eylem @(Model.ListIdsWithMovie.Any() ? "aktif listede" : "")" data-kart="listeKart"
+                                    aria-haspopup="true" aria-expanded="false" aria-controls="listeKart" title="Listeye ekle">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+                                <span>Listeye ekle</span>
+                            </button>
+
+                            <div id="listeKart" class="acilir-kart liste-kart" hidden>
+                                <form method="post" asp-page-handler="SaveLists" asp-route-id="@Model.Movie.Id">
+                                    <div class="kart-baslik">Listelerin</div>
+                                    @if (Model.MyLists.Any())
+                                    {
+                                        <div class="liste-secenekler">
+                                            @foreach (var l in Model.MyLists)
+                                            {
+                                                <label class="liste-secenek">
+                                                    <input type="checkbox" name="listIds" value="@l.Id" checked="@Model.ListIdsWithMovie.Contains(l.Id)" />
+                                                    <span class="liste-ad">@l.Name</span>
+                                                    <span class="liste-sayi">@l.MovieCount</span>
+                                                </label>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="liste-bos">Henüz listen yok.</p>
+                                    }
+                                    <input type="text" name="newListName" class="kart-metin" maxlength="100"
+                                           placeholder="+ Yeni liste adı" aria-label="Yeni liste adı" />
+                                    <button type="submit" class="kart-kaydet">Kaydet</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                 }
             </div>
         </div>
@@ -124,39 +210,6 @@
             Yorum yapmak için <a asp-page="/Account/Login">giriş yap</a>
             ya da <a asp-page="/Account/Signup">kayıt ol</a>.
         </p>
-    }
-    else if (Model.MyReview is null)
-    {
-        <form method="post" asp-page-handler="AddReview" asp-route-id="@Model.Movie.Id" class="mb-4" style="max-width:640px;">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <div class="mb-3">
-                <label asp-for="Input.RatingHalves" class="form-label">Puanın</label>
-                <select asp-for="Input.RatingHalves" class="form-select" style="max-width:200px;">
-                    <option value="">Puan seç</option>
-                    @for (int i = 1; i <= 10; i++)
-                    {
-                        <option value="@i" selected="@(Model.Input.RatingHalves == i)">@((i / 2m).ToString("0.#")) ★</option>
-                    }
-                </select>
-                <span asp-validation-for="Input.RatingHalves" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Input.Comment" class="form-label">Yorumun (isteğe bağlı)</label>
-                <textarea asp-for="Input.Comment" id="commentBox" class="form-control" rows="4" maxlength="1000"></textarea>
-                <div class="d-flex justify-content-between">
-                    <span asp-validation-for="Input.Comment" class="text-danger"></span>
-                    <small class="text-secondary"><span id="commentCount">0</span> / 1000</small>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-success">Yorumu gönder</button>
-        </form>
-    }
-    else
-    {
-        <p class="text-white-50">Bu filme zaten yorum yazdın. Aşağıda kendi yorumunu silebilirsin.</p>
     }
 
     @if (!Model.Reviews.Any())
@@ -240,6 +293,55 @@
             const update = () => counter.textContent = box.value.length;
             box.addEventListener('input', update);
             update();
+        }
+
+        // Açılır kartlar (İzlendi, Listeye ekle): düğmeyle aç/kapat, aynı anda tek kart,
+        // dışarı tıklayınca ya da Esc ile kapan
+        const dugmeler = document.querySelectorAll('[data-kart]');
+        const ayarla = (dugme, acik) => {
+            document.getElementById(dugme.dataset.kart).hidden = !acik;
+            dugme.setAttribute('aria-expanded', acik);
+        };
+        const hepsiniKapat = haric => dugmeler.forEach(d => { if (d !== haric) ayarla(d, false); });
+        dugmeler.forEach(d => {
+            ayarla(d, !document.getElementById(d.dataset.kart).hidden);
+            d.addEventListener('click', () => {
+                const acilacak = document.getElementById(d.dataset.kart).hidden;
+                hepsiniKapat(d);
+                ayarla(d, acilacak);
+            });
+        });
+        document.addEventListener('click', e => { if (!e.target.closest('.kart-kutu')) hepsiniKapat(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') hepsiniKapat(); });
+
+        // Yıldızla puan: yıldızın sol yarısı yarım, sağ yarısı tam puan; aynı puana tekrar tıklayınca silinir
+        const yildizKutu = document.getElementById('puanYildiz');
+        const puanInput = document.getElementById('puanInput');
+        if (yildizKutu && puanInput) {
+            const yildizlar = yildizKutu.querySelectorAll('.yildiz');
+            const yazi = document.getElementById('puanYazi');
+            const goster = yarim => {
+                yildizlar.forEach((y, i) => {
+                    y.classList.toggle('dolu', yarim >= (i + 1) * 2);
+                    y.classList.toggle('yarim', yarim === i * 2 + 1);
+                });
+                yazi.textContent = yarim ? (yarim / 2).toString().replace('.', ',') : '';
+            };
+            const deger = () => parseInt(puanInput.value) || 0;
+            const hesapla = (y, e) => {
+                const r = y.getBoundingClientRect();
+                return (parseInt(y.dataset.i) - 1) * 2 + (e.clientX - r.left < r.width / 2 ? 1 : 2);
+            };
+            yildizlar.forEach(y => {
+                y.addEventListener('mousemove', e => goster(hesapla(y, e)));
+                y.addEventListener('click', e => {
+                    const v = hesapla(y, e);
+                    puanInput.value = v === deger() ? '' : v;
+                    goster(deger());
+                });
+            });
+            yildizKutu.addEventListener('mouseleave', () => goster(deger()));
+            goster(deger());
         }
     </script>
 }
