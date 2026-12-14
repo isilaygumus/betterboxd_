@@ -57,12 +57,12 @@ dotnet run --launch-profile http
 - **Ana sayfa:** En yüksek puanlı filmler, son eklenen filmler ve tüm filmlerin listesi. Filmler ortak bir kart bileşeniyle gösteriliyor. (Zeynep Nida Erdem)
 - **Arama:** Her sayfanın üstündeki arama çubuğuyla film adına göre arama. (Zeynep Nida Erdem)
 - **Film detay sayfası:** Afiş, açıklama, yönetmen, tür, puan ve yorumlar. (Berna Demirer) Altta aynı türden filmler var; telefonda tek satırda 4 film görünüyor, kalanlar yana kaydırılınca geliyor. (Zeynep Nida Erdem)
-- **Yorumlar ve puan:** Yorum yazma ve silme. Film puanı, filme yorum yapıldıktan sonra yorumların ortalamasıyla güncelleniyor. (Berna Demirer, Işılay Gümüş)
+- **Yorumlar ve puan:** Yorum yazma ve silme. Film puanı, filme yorum yapıldıktan sonra yorumların ortalamasıyla güncelleniyor. (Berna Demirer, Işılay Gümüş) Bütün yorumlar silinince puan TMDB'den gelen (ya da adminin verdiği) puana geri dönüyor. (Zeynep Nida Erdem)
 - **TMDB bağlantısı:** Film bilgileri ve afişler TMDB'den çekiliyor, boş veritabanı açılışta otomatik dolduruluyor. (Berna Demirer)
 
 ### Kullanıcı
 
-- **Kayıt ve giriş:** Identity ile e-posta ya da kullanıcı adıyla giriş, kayıt, çıkış ve form doğrulamaları. (Işılay Gümüş)
+- **Kayıt ve giriş:** Identity ile e-posta ya da kullanıcı adıyla giriş, kayıt, çıkış ve form doğrulamaları. (Işılay Gümüş) Identity hata mesajları (kullanılan ad, zayıf şifre vb.) Türkçe. (Zeynep Nida Erdem)
 - **Film eylem paneli:** Film sayfasında dört düğme:
   - **İzlendi:** İsteğe bağlı yarım yıldızlı puan ve yorumla kaydediliyor.
   - **Favori:** En fazla 4 film.
@@ -77,6 +77,7 @@ dotnet run --launch-profile http
   - listeler
   - izleme listesi
   - izlenen, yorum ve liste sayıları
+- **Profil düzenleme** (`/Profil/Duzenle`): Kullanıcı adı ve e-posta değiştirme, mevcut şifreyle şifre değiştirme. Profildeki "Profili düzenle" düğmesiyle açılıyor. (Zeynep Nida Erdem)
 - **Listeler:** Kullanıcıların kendi listeleri (oluşturma, düzenleme, film ekleme/çıkarma, silme). Herkese açık hazır listeler de var: Oscar 2026 adayları, türler, yönetmenler, dönemler. (Zeynep Nida Erdem)
 
 ### Admin
@@ -109,11 +110,8 @@ Giriş isteyen uçlar JWT ister: `POST /api/users/login` ile alınan token, `Aut
 | `POST/DELETE /api/me/movies/{movieId}/watched` | İzlendi işaretleme/kaldırma |
 | `POST/DELETE /api/me/movies/{movieId}/favorite` | Favori ekleme/çıkarma (en fazla 4) |
 | `GET /api/profile` | Profil verileri |
+| `PUT /api/profile` | Kullanıcı adı ve e-posta değiştirme |
+| `POST /api/profile/password` | Şifre değiştirme (mevcut şifre gerekli) |
 | `POST /api/admin/import/tmdb` | TMDB'den film aktarma (Admin) |
 
-Yazan: SQL Server'dan PostgreSQL'e geçiş, Movies ve Genres API'leri, Swagger: Berna Demirer. JWT, Reviews, Watchlist ve Lists API'leri: Işılay Gümüş. İzlendi, favori ve profil uçları: Zeynep Nida Erdem.
-
-## Bilinen eksikler
-
-- Bir filmin bütün yorumları silinince puanı TMDB puanına geri dönmüyor, son yorum ortalamasında kalıyor.
-- Profil düzenleme sayfası yok.
+Yazan: SQL Server'dan PostgreSQL'e geçiş, Movies ve Genres API'leri, Swagger: Berna Demirer. JWT, Reviews, Watchlist ve Lists API'leri: Işılay Gümüş. İzlendi, favori, profil ve profil düzenleme uçları: Zeynep Nida Erdem.

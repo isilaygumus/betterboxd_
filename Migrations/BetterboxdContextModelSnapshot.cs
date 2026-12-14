@@ -297,6 +297,9 @@ namespace betterboxd_web.Migrations
                     b.Property<DateTime>("AddedDate")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<decimal>("BaseRating")
+                        .HasColumnType("decimal(2,1)");
+
                     b.Property<string>("Description")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");

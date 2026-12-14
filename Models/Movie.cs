@@ -24,6 +24,12 @@ namespace betterboxd_web.Models
         [Column(TypeName = "decimal(2,1)")]
         public decimal Rating { get; set; }
 
+        // Yorum yokken gösterilen puan: TMDB puanı ya da admin'in girdiği puan.
+        // Yorum gelince Rating yorum ortalamasına geçer, yorumlar silinince buna döner.
+        [Range(0, 5)]
+        [Column(TypeName = "decimal(2,1)")]
+        public decimal BaseRating { get; set; }
+
         public DateTime AddedDate { get; set; }
 
         // Afiş resminin internet adresi (TMDB). Boş olabilir.

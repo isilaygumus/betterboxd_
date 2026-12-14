@@ -60,6 +60,10 @@ namespace betterboxd_web.Pages
         [TempData]
         public string? Message { get; set; }
 
+        // Profil düzenleme sayfasından dönüş mesajı (sayfanın en üstünde)
+        [TempData]
+        public string? HesapMessage { get; set; }
+
         public async Task<IActionResult> OnGetAsync()
         {
             var user = await _userManager.GetUserAsync(User);

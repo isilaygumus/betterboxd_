@@ -8,6 +8,11 @@
 
 <div class="container text-light mt-5">
 
+    @if (!string.IsNullOrEmpty(Model.HesapMessage))
+    {
+        <div class="alert alert-success" role="status">@Model.HesapMessage</div>
+    }
+
     @* Kullanıcı bilgileri ve sayılar *@
     <div class="row align-items-center pb-4 mb-5 border-bottom border-secondary">
 
@@ -41,7 +46,8 @@
                     <div class="small text-uppercase text-secondary">Liste</div>
                 </div>
             </div>
-            <form method="post" asp-page-handler="Logout" class="mt-3 text-md-end">
+            <form method="post" asp-page-handler="Logout" class="mt-3 d-flex gap-2 justify-content-md-end">
+                <a asp-page="/ProfilDuzenle" class="btn btn-outline-light btn-sm px-4 rounded-pill">Profili düzenle</a>
                 <button type="submit" class="btn btn-outline-danger btn-sm px-4 rounded-pill">Çıkış Yap</button>
             </form>
         </div>

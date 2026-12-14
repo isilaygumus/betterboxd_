@@ -1,4 +1,5 @@
 ﻿using System.Linq.Expressions;
+using betterboxd_web.Helpers;
 using betterboxd_web.Dtos;
 using betterboxd_web.Models;
 using betterboxd_web.Data;
@@ -66,6 +67,7 @@ public class MoviesController : ControllerBase
             Director = dto.Director,
             Year = dto.Year,
             Rating = dto.Rating,
+            BaseRating = dto.Rating,
             PosterUrl = dto.PosterUrl,
             GenreId = dto.GenreId,
             AddedDate = DateTime.UtcNow
@@ -94,11 +96,14 @@ public class MoviesController : ControllerBase
         movie.Title = dto.Title;
         movie.Director = dto.Director;
         movie.Year = dto.Year;
+        movie.BaseRating = dto.Rating;
         movie.Rating = dto.Rating;
         movie.PosterUrl = dto.PosterUrl;
         movie.GenreId = dto.GenreId;
 
         await _context.SaveChangesAsync();
+        // Yorum varsa puan yorum ortalaması kalır; girilen puan yalnızca yorum yokken görünür
+        await RatingHelper.UpdateMovieRatingAsync(_context, id);
         return NoContent();
     }
 

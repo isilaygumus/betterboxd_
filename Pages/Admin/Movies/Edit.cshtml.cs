@@ -70,7 +70,7 @@ namespace betterboxd_web.Pages.Admin.Movies
             film.PosterUrl = string.IsNullOrWhiteSpace(Input.PosterUrl) ? null : Input.PosterUrl.Trim();
             film.Description = string.IsNullOrWhiteSpace(Input.Description) ? null : Input.Description.Trim();
             if (!PuanKilitli)
-                film.Rating = Math.Round(Input.Rating, 1);
+                film.Rating = film.BaseRating = Math.Round(Input.Rating, 1);
 
             await _context.SaveChangesAsync();
 

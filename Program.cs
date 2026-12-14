@@ -16,6 +16,7 @@ builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
     options.Conventions.AuthorizePage("/Profil");
+    options.Conventions.AuthorizePage("/ProfilDuzenle");
 });
 
 builder.Services.AddControllers();
@@ -30,6 +31,7 @@ builder.Services.AddScoped<FavoriteService>();
 builder.Services.AddScoped<WatchedService>();
 builder.Services.AddScoped<ListService>();
 builder.Services.AddScoped<CuratedListService>();
+builder.Services.AddScoped<AccountService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -56,7 +58,8 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     options.User.RequireUniqueEmail = true;
 })
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<BetterboxdContext>();
+    .AddEntityFrameworkStores<BetterboxdContext>()
+    .AddErrorDescriber<betterboxd_web.Helpers.TurkishIdentityErrorDescriber>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

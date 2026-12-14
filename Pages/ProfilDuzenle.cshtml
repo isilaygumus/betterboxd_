@@ -1,0 +1,85 @@
+@page "/Profil/Duzenle"
+@model betterboxd_web.Pages.ProfilDuzenleModel
+@{
+    ViewData["Title"] = "Profili düzenle";
+
+    // Formun kendi hataları (Identity'den gelenler: kullanıcı adı alınmış, şifre yanlış...)
+    IEnumerable<string> Hatalar(string key) =>
+        ViewData.ModelState.TryGetValue(key, out var e) ? e.Errors.Select(x => x.ErrorMessage) : [];
+}
+<link rel="stylesheet" href="~/css/Login.css" asp-append-version="true" />
+<style>
+    /* Login.css'teki açık mavi kutuda beyaz yazı okunmuyor: bu sayfada koyu kutu */
+    .profil-duzenle .input-custom:not(:focus) { background-color: #2c3440 !important; }
+</style>
+
+<div class="container text-light mt-4 profil-duzenle">
+    <h1 class="h4 mb-4">Profili düzenle</h1>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <div class="card bg-custom-card border-0 shadow-lg h-100">
+                <div class="card-body p-4">
+                    <h2 class="h6 text-uppercase text-custom-label fw-bold mb-3">Hesap bilgileri</h2>
+
+                    <form method="post" asp-page-handler="Hesap" novalidate>
+                        @foreach (var h in Hatalar("Hesap"))
+                        {
+                            <div class="alert alert-danger py-2 small">@h</div>
+                        }
+
+                        <div class="mb-3">
+                            <label asp-for="Hesap.UserName" class="form-label text-custom-label small"></label>
+                            <input asp-for="Hesap.UserName" class="form-control input-custom" autocomplete="username" />
+                            <span asp-validation-for="Hesap.UserName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Hesap.Email" class="form-label text-custom-label small"></label>
+                            <input asp-for="Hesap.Email" class="form-control input-custom" autocomplete="email" />
+                            <span asp-validation-for="Hesap.Email" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-custom-submit w-100 py-2">Kaydet</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card bg-custom-card border-0 shadow-lg h-100">
+                <div class="card-body p-4">
+                    <h2 class="h6 text-uppercase text-custom-label fw-bold mb-3">Şifre değiştir</h2>
+
+                    <form method="post" asp-page-handler="Sifre" novalidate>
+                        @foreach (var h in Hatalar("Sifre"))
+                        {
+                            <div class="alert alert-danger py-2 small">@h</div>
+                        }
+
+                        <div class="mb-3">
+                            <label asp-for="Sifre.Current" class="form-label text-custom-label small"></label>
+                            <input asp-for="Sifre.Current" class="form-control input-custom" autocomplete="current-password" />
+                            <span asp-validation-for="Sifre.Current" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Sifre.New" class="form-label text-custom-label small"></label>
+                            <input asp-for="Sifre.New" class="form-control input-custom" autocomplete="new-password" />
+                            <span asp-validation-for="Sifre.New" class="text-danger small"></span>
+                            <div class="form-text text-custom-label small">En az 6 karakter; bir büyük harf, bir küçük harf, bir rakam ve bir özel karakter.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Sifre.Confirm" class="form-label text-custom-label small"></label>
+                            <input asp-for="Sifre.Confirm" class="form-control input-custom" autocomplete="new-password" />
+                            <span asp-validation-for="Sifre.Confirm" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-custom-submit w-100 py-2">Şifreyi değiştir</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

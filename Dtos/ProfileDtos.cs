@@ -34,3 +34,25 @@ public class ProfileReviewDto : ProfileMovieDto
     public string Comment { get; set; } = "";
     public DateTime CreatedAt { get; set; }
 }
+
+// PUT api/profile
+public class ProfileUpdateDto
+{
+    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Kullanıcı adı zorunludur.")]
+    [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 3, ErrorMessage = "Kullanıcı adı 3-50 karakter olmalı.")]
+    public string UserName { get; set; } = "";
+
+    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "E-posta zorunludur.")]
+    [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Geçerli bir e-posta girin.")]
+    public string Email { get; set; } = "";
+}
+
+// POST api/profile/password
+public class PasswordChangeDto
+{
+    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Mevcut şifreni gir.")]
+    public string CurrentPassword { get; set; } = "";
+
+    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Yeni şifreyi gir.")]
+    public string NewPassword { get; set; } = "";
+}
