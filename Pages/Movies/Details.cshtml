@@ -15,8 +15,8 @@
     }
 
 <div class="row g-4">
-    <!-- Afiş -->
-    <div class="col-12 col-md-4 col-lg-3">
+    <!-- Afiş (telefonda ekranı kaplamasın diye küçük ve ortada) -->
+    <div class="col-12 col-md-4 col-lg-3 film-afis">
         @if (!string.IsNullOrEmpty(Model.Movie.PosterUrl))
         {
             <img src="@Model.Movie.PosterUrl" alt="@Model.Movie.Title afişi"
@@ -263,7 +263,8 @@
     <hr class="my-4" />
     <h2 class="h6 text-uppercase text-secondary mb-3">Aynı türden filmler</h2>
 
-    <div class="row row-cols-3 row-cols-md-4 row-cols-lg-6 g-3">
+    @* Telefonda tek satır: ekranda 4 film, kalanlar yana kaydırılınca görünür *@
+    <div class="row row-cols-4 row-cols-lg-6 g-2 g-md-3 flex-nowrap flex-md-wrap benzer-filmler">
         @foreach (var m in Model.RelatedMovies)
         {
             <div class="col">
@@ -277,7 +278,7 @@
                     {
                         <div class="rounded bg-secondary" style="aspect-ratio:2/3;"></div>
                     }
-                    <div class="small mt-1 text-truncate">@m.Title</div>
+                    <div class="small mt-1 text-truncate text-white-50">@m.Title</div>
                 </a>
             </div>
         }

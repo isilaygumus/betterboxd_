@@ -14,8 +14,15 @@
     gap: .75rem;
 }
 
+/* Telefonda: panel ekran genişliğini kaplar, dört düğme eşit paylaşır */
 @media (max-width: 575.98px) {
+    .eylem-paneli {
+        display: flex;
+        width: 100%;
+    }
+
     .eylem-satir {
+        width: 100%;
         grid-template-columns: repeat(4, 1fr);
         gap: .25rem;
     }
@@ -134,19 +141,20 @@
     letter-spacing: .06em;
 }
 
-.kart-etiket {
+.acilir-kart ::deep .kart-etiket {
     display: block;
     margin-bottom: .25rem;
     color: #def;
     font-size: .8rem;
 }
 
-    .kart-etiket span {
+    .acilir-kart ::deep .kart-etiket span {
         color: #9ab;
     }
 
-/* Kutucuklar: beyaz değil, arka plandan biraz koyu */
-.kart-metin {
+/* Kutucuklar: beyaz değil, arka plandan biraz koyu.
+   Yorum kutusu ve etiketi asp-for ile üretildiği için scoped CSS'in onlara ulaşması ::deep ister. */
+.acilir-kart ::deep .kart-metin {
     display: block;
     width: 100%;
     margin-bottom: .6rem;
@@ -160,15 +168,15 @@
     resize: vertical;
 }
 
-    .kart-metin::placeholder {
+    .acilir-kart ::deep .kart-metin::placeholder {
         color: #678;
     }
 
-    .kart-metin:focus {
+    .acilir-kart ::deep .kart-metin:focus {
         border-color: #00e054;
     }
 
-textarea.kart-metin {
+.acilir-kart ::deep textarea.kart-metin {
     margin-bottom: .15rem;
 }
 
@@ -180,12 +188,12 @@ textarea.kart-metin {
     font-size: .72rem;
 }
 
-.kart-hata {
+.acilir-kart ::deep .kart-hata {
     color: #ff6b6b;
     font-size: .78rem;
 }
 
-    .kart-hata ul {
+    .acilir-kart ::deep .kart-hata ul {
         margin: 0 0 .5rem;
         padding-left: 1rem;
     }
@@ -311,4 +319,41 @@ textarea.kart-metin {
 .liste-bos {
     margin-bottom: .6rem;
     color: #9ab;
+}
+
+/* Telefonda afiş ekranın tamamını kaplamasın */
+@media (max-width: 767.98px) {
+    .film-afis {
+        max-width: 240px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+/* Dar ekranda açılan kartlar ekrandan taşmasın */
+@media (max-width: 575.98px) {
+    .izlendi-kart {
+        width: min(320px, calc(100vw - 2rem));
+    }
+
+    .liste-kart {
+        width: min(260px, calc(100vw - 2rem));
+    }
+}
+
+/* Aynı türden filmler: telefonda yana kaydırılan tek satır */
+@media (max-width: 767.98px) {
+    .benzer-filmler {
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none; /* kaydırma çubuğu görünmesin */
+    }
+
+        .benzer-filmler::-webkit-scrollbar {
+            display: none;
+        }
+
+        .benzer-filmler > * {
+            scroll-snap-align: start;
+        }
 }
