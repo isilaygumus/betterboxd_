@@ -91,10 +91,11 @@
         }
         else
         {
+            @* Telefonda tek satırda 4 film, geniş ekranda 6 *@
             <div class="row g-2">
-                @foreach (var r in Model.RecentWatched)
+                @foreach (var (r, i) in Model.RecentWatched.Select((r, i) => (r, i)))
                 {
-                    <div class="col-4 col-md-2">
+                    <div class="col-3 col-md-2 @(i >= 4 ? "d-none d-md-block" : "")">
                         <a asp-page="/Movies/Details" asp-route-id="@r.Movie.Id" title="@r.Movie.Title (@r.Movie.Year)" class="text-decoration-none">
                             @if (!string.IsNullOrEmpty(r.Movie.PosterUrl))
                             {
@@ -174,10 +175,11 @@
         }
         else
         {
-            <div class="row row-cols-3 row-cols-md-6 g-2">
-                @foreach (var m in Model.Watchlist.Take(6))
+            @* Telefonda tek satırda 4 film, geniş ekranda 6 *@
+            <div class="row row-cols-4 row-cols-md-6 g-2">
+                @foreach (var (m, i) in Model.Watchlist.Take(6).Select((m, i) => (m, i)))
                 {
-                    <div class="col">
+                    <div class="col @(i >= 4 ? "d-none d-md-block" : "")">
                         <a asp-page="/Movies/Details" asp-route-id="@m.MovieId" title="@m.Title">
                             @if (!string.IsNullOrEmpty(m.PosterUrl))
                             {
