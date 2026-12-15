@@ -25,6 +25,11 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-custom-navbar border-bottom box-shadow mb-3">
             <div class="container">
+                @* Dar ekranda sol menü gizlenir; bu düğme menüyü soldan açar *@
+                <button class="menu-dugme d-md-none me-2" type="button" data-bs-toggle="offcanvas"
+                        data-bs-target="#solMenu" aria-controls="solMenu" aria-label="Menüyü aç">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
+                </button>
                 <a class="navbar-brand fw-bold" asp-area="" asp-page="/Index">betterboxd</a>
 
                 @* Sayfa isterse üst çubuğa kendi içeriğini koyabilir (ör. ana sayfadaki arama kutusu) *@
@@ -44,20 +49,29 @@
     </header>
 
     <div class="container">
-        @* Menü her sayfada solda: mobilde yan yana, masaüstünde alt alta *@
+        @* Menü her sayfada solda. Dar ekranda (768 px altı) gizlenir, üstteki ☰ ile soldan açılır *@
         <div class="row">
-            <nav class="col-12 col-md-3 col-lg-2 mb-4">
-                <ul class="sol-menu nav flex-row flex-md-column">
-                    <li class="nav-item"><a class="nav-link @(aktifSayfa == "/Index" ? "aktif" : "")" asp-area="" asp-page="/Index">Home</a></li>
-                    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Index">Films</a></li>
-                    <li class="nav-item"><a class="nav-link @(listsSayfasi ? "aktif" : "")" asp-area="" asp-page="/Lists/Index">Lists</a></li>
-                    <li class="nav-item"><a class="nav-link @(profilSayfasi ? "aktif" : "")" asp-area="" asp-page="/Profil">Profil</a></li>
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <li class="nav-item"><a class="nav-link @(aktifSayfa != null && aktifSayfa.StartsWith("/Admin") ? "aktif" : "")" asp-area="" asp-page="/Admin/Index">Admin</a></li>
-                    }
-                    <li class="nav-item"><a class="nav-link @(aktifSayfa == "/Privacy" ? "aktif" : "")" asp-area="" asp-page="/Privacy">Privacy</a></li>
-                </ul>
+            <nav class="col-md-3 col-lg-2 mb-md-4">
+                <div class="offcanvas-md offcanvas-start sol-menu-kutu" tabindex="-1" id="solMenu" aria-labelledby="solMenuBaslik">
+                    <div class="offcanvas-header">
+                        <span class="offcanvas-title fw-bold" id="solMenuBaslik">betterboxd</span>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                                data-bs-target="#solMenu" aria-label="Menüyü kapat"></button>
+                    </div>
+                    <div class="offcanvas-body">
+                        <ul class="sol-menu nav flex-column">
+                            <li class="nav-item"><a class="nav-link @(aktifSayfa == "/Index" ? "aktif" : "")" asp-area="" asp-page="/Index">Home</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Index">Films</a></li>
+                            <li class="nav-item"><a class="nav-link @(listsSayfasi ? "aktif" : "")" asp-area="" asp-page="/Lists/Index">Lists</a></li>
+                            <li class="nav-item"><a class="nav-link @(profilSayfasi ? "aktif" : "")" asp-area="" asp-page="/Profil">Profil</a></li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item"><a class="nav-link @(aktifSayfa != null && aktifSayfa.StartsWith("/Admin") ? "aktif" : "")" asp-area="" asp-page="/Admin/Index">Admin</a></li>
+                            }
+                            <li class="nav-item"><a class="nav-link @(aktifSayfa == "/Privacy" ? "aktif" : "")" asp-area="" asp-page="/Privacy">Privacy</a></li>
+                        </ul>
+                    </div>
+                </div>
             </nav>
 
             <main role="main" class="col-12 col-md-9 col-lg-10 pb-3">

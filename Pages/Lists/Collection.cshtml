@@ -1,4 +1,4 @@
-@page "/Lists/{kind}/{key?}"
+﻿@page "/Lists/{kind}/{key?}"
 @model betterboxd_web.Pages.Lists.CollectionModel
 @{
     ViewData["Title"] = Model.List.Title;
@@ -19,7 +19,7 @@
     <div class="row g-3">
         @foreach (var m in Model.List.Movies)
         {
-            <div class="col-4 col-md-3 col-lg-2">
+            <div class="col-6 col-md-3 col-lg-2">
                 @* Oscar kazananının afişi sarı çerçeveli (Collection.cshtml.css) *@
                 <div class="h-100 @(m.Winner ? "kazanan" : "")">
                     <partial name="_FilmKarti" model="@(new betterboxd_web.Models.Movie

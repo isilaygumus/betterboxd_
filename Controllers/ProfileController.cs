@@ -3,6 +3,7 @@ using betterboxd_web.Data;
 using betterboxd_web.Dtos;
 using betterboxd_web.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,14 +22,19 @@ public class ProfileController : ControllerBase
     private readonly ListService _lists;
     private readonly FavoriteService _favorites;
     private readonly WatchedService _watched;
+    private readonly UserManager<IdentityUser> _userManager;
+    private readonly AccountService _account;
 
     public ProfileController(BetterboxdContext context, ListService lists,
-        FavoriteService favorites, WatchedService watched)
+        FavoriteService favorites, WatchedService watched,
+        UserManager<IdentityUser> userManager, AccountService account)
     {
         _context = context;
         _lists = lists;
         _favorites = favorites;
         _watched = watched;
+        _userManager = userManager;
+        _account = account;
     }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -38,6 +44,8 @@ public class ProfileController : ControllerBase
     public async Task<ProfileDto> Get()
     {
         var userId = UserId;
+        // Ad ve e-posta token'dan değil veritabanından: profil düzenlenince hemen yeni hali görünsün
+        var user = await _userManager.FindByIdAsync(userId);
 
         var favorites = await _favorites.GetAsync(userId);
         var watched = await _watched.GetAsync(userId);
@@ -62,8 +70,8 @@ public class ProfileController : ControllerBase
 
         return new ProfileDto
         {
-            UserName = User.Identity?.Name ?? "",
-            Email = User.FindFirstValue(ClaimTypes.Email),
+            UserName = user?.UserName ?? User.Identity?.Name ?? "",
+            Email = user?.Email ?? User.FindFirstValue(ClaimTypes.Email),
             WatchedCount = watched.Count,
             CommentCount = await comments.CountAsync(),
             ListCount = await _context.Lists.CountAsync(l => l.UserId == userId),
@@ -86,4 +94,34 @@ public class ProfileController : ControllerBase
             RecentReviews = recentReviews
         };
     }
+
+    // PUT api/profile  { userName, email }  -> güncel { userName, email }
+    [HttpPut]
+    public async Task<IActionResult> Update(ProfileUpdateDto dto)
+    {
+        var user = await _userManager.FindByIdAsync(UserId);
+        if (user is null) return Unauthorized();
+
+        var result = await _account.UpdateAccountAsync(user, dto.UserName, dto.Email);
+        if (!result.Succeeded) return BadRequest(Errors(result));
+
+        return Ok(new { userName = user.UserName, email = user.Email });
+    }
+
+    // POST api/profile/password  { currentPassword, newPassword }
+    [HttpPost("password")]
+    public async Task<IActionResult> ChangePassword(PasswordChangeDto dto)
+    {
+        var user = await _userManager.FindByIdAsync(UserId);
+        if (user is null) return Unauthorized();
+
+        var result = await _account.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
+        if (!result.Succeeded) return BadRequest(Errors(result));
+
+        return NoContent();
+    }
+
+    // Mobilin okuduğu biçim: { "error": "..." } (birden çok hata alt alta)
+    private static object Errors(IdentityResult r) =>
+        new { error = string.Join("\n", r.Errors.Select(e => e.Description)) };
 }

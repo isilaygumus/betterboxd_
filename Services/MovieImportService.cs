@@ -127,6 +127,7 @@ public class MovieImportService
             Director = Trunc(director ?? "Unknown", 100),
             Year = year,
             Rating = Math.Round((decimal)t.VoteAverage / 2m, 1), // TMDB 10 üzerinden, biz 5 üzerinden
+            BaseRating = Math.Round((decimal)t.VoteAverage / 2m, 1),
             PosterUrl = $"https://image.tmdb.org/t/p/w342{t.PosterPath}",
             GenreId = genre.Id,
             AddedDate = DateTime.UtcNow,
