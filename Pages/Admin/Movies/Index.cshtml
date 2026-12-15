@@ -25,6 +25,7 @@
                     <th class="text-end">Year</th>
                     <th>Genre</th>
                     <th class="text-end">Rating</th>
+                    <th class="text-end">Review</th>
                     <th></th>
 
                 </tr>
@@ -44,6 +45,16 @@
                         <td class="text-end">@f.Year</td>
                         <td>@f.Genre?.Ad</td>
                         <td class="text-end">@f.Rating.ToString("0.0")</td>
+                        <td class="text-end">
+                            @if (Model.YorumSayilari.TryGetValue(f.Id, out var sayi))
+                            {
+                                <a asp-page="/Admin/Reviews/Index" asp-route-movieId="@f.Id" class="text-reset">@sayi</a>
+                            }
+                            else
+                            {
+                                <span class="text-secondary">0</span>
+                            }
+                        </td>
                         <td class="text-end">
                             <a asp-page="Edit" asp-route-id="@f.Id" class="btn btn-sm btn-outline-light btn-duzenle">Edit</a>
                             <button type="button" class="btn btn-sm btn-outline-danger"
