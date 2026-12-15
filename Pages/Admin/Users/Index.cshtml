@@ -1,0 +1,138 @@
+﻿@page
+@model betterboxd_web.Pages.Admin.Users.IndexModel
+@{
+    ViewData["Title"] = "Users · Admin";
+}
+
+<div class="admin text-light" data-bs-theme="dark">
+    <h1 class="h4 mb-3">Kullanıcılar</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert @(Model.IsError ? "alert-danger" : "alert-success")" role="status">@Model.Message</div>
+    }
+
+    <form method="get" class="d-flex flex-wrap gap-2 mb-3">
+        <input type="search" name="search" value="@Model.Search" class="form-control" style="max-width:280px;"
+               placeholder="Kullanıcı adı veya e-posta" aria-label="Kullanıcı ara" />
+        <button type="submit" class="btn btn-success">Ara</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a asp-page="Index" class="btn btn-outline-light">Aramayı temizle</a>
+        }
+    </form>
+
+    <p class="text-secondary small">@Model.UserRows.Count kullanıcı</p>
+
+    @if (!Model.UserRows.Any())
+    {
+        <p class="text-white-50">Kullanıcı yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Kullanıcı</th>
+                        <th>E-posta</th>
+                        <th>Rol</th>
+                        <th class="text-end">Yorum</th>
+                        <th class="text-end">Liste</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model.UserRows)
+                    {
+                        var isMe = u.Id == Model.CurrentUserId;
+                        <tr>
+                            <td>@u.UserName @if (isMe) { <span class="badge text-bg-secondary ms-1">sen</span> }</td>
+                            <td class="text-secondary">@u.Email</td>
+                            <td>
+                                @if (u.IsAdmin) { <span class="badge text-bg-success">Admin</span> }
+                                else { <span class="badge text-bg-secondary">User</span> }
+                            </td>
+                            <td class="text-end">
+                                @if (u.ReviewCount > 0)
+                                {
+                                    <a asp-page="/Admin/Reviews/Index" asp-route-userId="@u.Id" class="text-reset">@u.ReviewCount</a>
+                                }
+                                else { <span>0</span> }
+                            </td>
+                            <td class="text-end">
+                                @if (u.ListCount > 0)
+                                {
+                                    <a asp-page="/Admin/Lists/Index" asp-route-userId="@u.Id" class="text-reset">@u.ListCount</a>
+                                }
+                                else { <span>0</span> }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (!isMe)
+                                {
+                                    @if (u.IsAdmin)
+                                    {
+                                        <form method="post" asp-page-handler="RemoveAdmin" asp-route-search="@Model.Search" class="d-inline">
+                                            <input type="hidden" name="id" value="@u.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-light">Admin'liği kaldır</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form method="post" asp-page-handler="MakeAdmin" asp-route-search="@Model.Search" class="d-inline">
+                                            <input type="hidden" name="id" value="@u.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Admin yap</button>
+                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger ms-1"
+                                                data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                                data-id="@u.Id" data-label="@u.UserName"
+                                                data-reviews="@u.ReviewCount" data-lists="@u.ListCount">
+                                            Sil
+                                        </button>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-danger">
+                <div class="modal-header border-secondary">
+                    <h2 class="modal-title h5" id="deleteModalTitle">Kullanıcıyı sil</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong id="deleteLabel"></strong> kullanıcısı silinsin mi?</p>
+                    <p class="text-secondary small mb-0">
+                        <span id="deleteContent"></span> izleme listesi, favorileri ve izlediği filmler de silinir.
+                        Yorum yaptığı filmlerin puanı yeniden hesaplanır. Bu işlem geri alınamaz.
+                    </p>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Vazgeç</button>
+                    <form method="post" asp-page-handler="Delete" asp-route-search="@Model.Search">
+                        <input type="hidden" name="id" id="deleteId" />
+                        <button type="submit" class="btn btn-danger">Evet, sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('deleteModal').addEventListener('show.bs.modal', function (e) {
+            const b = e.relatedTarget;
+            document.getElementById('deleteId').value = b.dataset.id;
+            document.getElementById('deleteLabel').textContent = b.dataset.label;
+            document.getElementById('deleteContent').textContent =
+                `${b.dataset.reviews} yorumu, ${b.dataset.lists} listesi,`;
+        });
+    </script>
+}

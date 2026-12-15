@@ -18,9 +18,9 @@ public class IndexModel : PageModel
         Kartlar = new()
         {
             ("Film",      await _context.Movies.CountAsync(),  "/Admin/Movies/Index"),
-            //("Kullanıcı", await _context.Users.CountAsync(),   "/Admin/Users/Index"),
+            ("Kullanıcı", await _context.Users.CountAsync(),   "/Admin/Users/Index"),
             ("Yorum",     await _context.Reviews.CountAsync(), "/Admin/Reviews/Index"),
-            //("Liste",     await _context.Lists.CountAsync(),   "/Admin/Lists/Index"),
+            ("Liste",     await _context.Lists.CountAsync(),   "/Admin/Lists/Index"),
         };
     }
 }

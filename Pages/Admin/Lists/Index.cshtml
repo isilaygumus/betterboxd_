@@ -1,0 +1,122 @@
+﻿@page
+@model betterboxd_web.Pages.Admin.Lists.IndexModel
+@{
+    ViewData["Title"] = "Lists · Admin";
+}
+
+<div class="admin text-light" data-bs-theme="dark">
+    <h1 class="h4 mb-3">Listeler</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success" role="status">@Model.Message</div>
+    }
+
+    <form method="get" class="d-flex flex-wrap gap-2 mb-3">
+        <select name="userId" asp-items="Model.UserOptions" class="form-select" style="max-width:280px;">
+            <option value="">Tüm kullanıcılar</option>
+        </select>
+        <button type="submit" class="btn btn-success">Filtrele</button>
+        @if (!string.IsNullOrEmpty(Model.UserId))
+        {
+            <a asp-page="Index" class="btn btn-outline-light">Filtreyi kaldır</a>
+        }
+    </form>
+
+    <p class="text-secondary small">@Model.ListRows.Count liste · hazır listeler (Oscar vb.) kullanıcı içeriği olmadığı için burada görünmez</p>
+
+    @if (!Model.ListRows.Any())
+    {
+        <p class="text-white-50">Liste yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Liste</th>
+                        <th>Kullanıcı</th>
+                        <th>Filmler</th>
+                        <th>Tarih</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in Model.ListRows)
+                    {
+                        var shortDesc = l.Description is { Length: > 80 } ? l.Description[..80] + "…" : l.Description;
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@l.Name</div>
+                                @if (!string.IsNullOrEmpty(shortDesc))
+                                {
+                                    <div class="text-secondary small" title="@l.Description">@shortDesc</div>
+                                }
+                            </td>
+                            <td>@l.UserName</td>
+                            <td>
+                                @if (l.MovieCount == 0)
+                                {
+                                    <span class="text-secondary">boş</span>
+                                }
+                                else
+                                {
+                                    <details>
+                                        <summary>@l.MovieCount film</summary>
+                                        <ul class="small text-secondary mb-0 ps-3">
+                                            @foreach (var title in l.Movies)
+                                            {
+                                                <li>@title</li>
+                                            }
+                                        </ul>
+                                    </details>
+                                }
+                            </td>
+                            <td class="text-nowrap">@l.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                        data-id="@l.Id" data-label="@l.UserName · @l.Name">
+                                    Sil
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-danger">
+                <div class="modal-header border-secondary">
+                    <h2 class="modal-title h5" id="deleteModalTitle">Listeyi sil</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong id="deleteLabel"></strong> listesi silinsin mi?</p>
+                    <p class="text-secondary small mb-0">Filmlerin kendisi silinmez, sadece liste kaldırılır. Bu işlem geri alınamaz.</p>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Vazgeç</button>
+                    <form method="post" asp-page-handler="Delete" asp-route-userId="@Model.UserId">
+                        <input type="hidden" name="id" id="deleteId" />
+                        <button type="submit" class="btn btn-danger">Evet, sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('deleteModal').addEventListener('show.bs.modal', function (e) {
+            const b = e.relatedTarget;
+            document.getElementById('deleteId').value = b.dataset.id;
+            document.getElementById('deleteLabel').textContent = b.dataset.label;
+        });
+    </script>
+}

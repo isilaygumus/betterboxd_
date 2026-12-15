@@ -13,6 +13,7 @@ public class IndexModel : PageModel
     public IndexModel(BetterboxdContext context) => _context = context;
 
     public List<Movie> Movies { get; set; } = new();
+    public Dictionary<int, int> YorumSayilari { get; set; } = new();
 
     [TempData]
     public string? Message { get; set; }
@@ -23,6 +24,10 @@ public class IndexModel : PageModel
             .Include(m => m.Genre)
             .OrderBy(m => m.Title)
             .ToListAsync();
+        YorumSayilari = await _context.Reviews
+            .GroupBy(r => r.MovieId)
+            .Select(g => new { MovieId = g.Key, Sayi = g.Count() })
+            .ToDictionaryAsync(x => x.MovieId, x => x.Sayi);
     }
 
     public async Task<IActionResult> OnPostDeleteAsync(int id)
