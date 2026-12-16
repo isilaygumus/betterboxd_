@@ -39,6 +39,7 @@
                         <th>Rol</th>
                         <th class="text-end">Yorum</th>
                         <th class="text-end">Liste</th>
+                        <th class="d-none d-md-table-cell">E-posta</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -48,8 +49,8 @@
                         var isMe = u.Id == Model.CurrentUserId;
                         <tr>
                             <td>@u.UserName @if (isMe) { <span class="badge text-bg-secondary ms-1">sen</span> }</td>
-                            <td class="text-secondary">@u.Email</td>
-                            <td>
+                        <td class="text-secondary d-none d-md-table-cell">@u.Email</td>
+                        <td>
                                 @if (u.IsAdmin) { <span class="badge text-bg-success">Admin</span> }
                                 else { <span class="badge text-bg-secondary">User</span> }
                             </td>
