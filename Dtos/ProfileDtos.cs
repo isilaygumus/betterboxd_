@@ -54,5 +54,6 @@ public class PasswordChangeDto
     public string CurrentPassword { get; set; } = "";
 
     [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Yeni şifreyi gir.")]
+    [System.ComponentModel.DataAnnotations.StringLength(100, MinimumLength = 6, ErrorMessage = "Yeni şifre 6-100 karakter olmalı.")]
     public string NewPassword { get; set; } = "";
 }

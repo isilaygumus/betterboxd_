@@ -23,8 +23,16 @@ public class UsersController : ControllerBase
         _config = config;
     }
 
-    public record RegisterDto(string Username, string Email, string Password);
-    public record LoginDto(string Email, string Password);
+    public record RegisterDto(
+    [property: Required(ErrorMessage = "Kullanıcı adı zorunludur."),
+               StringLength(50, MinimumLength = 3, ErrorMessage = "Kullanıcı adı 3-50 karakter olmalı.")] string Username,
+    [property: Required(ErrorMessage = "E-posta zorunludur."),
+               EmailAddress(ErrorMessage = "Geçerli bir e-posta girin.")] string Email,
+    [property: Required(ErrorMessage = "Şifre zorunludur.")] string Password);
+
+    public record LoginDto(
+    [property: Required(ErrorMessage = "Kullanıcı adı veya e-posta zorunludur.")] string Email,
+    [property: Required(ErrorMessage = "Şifre zorunludur.")] string Password);
 
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterDto dto)

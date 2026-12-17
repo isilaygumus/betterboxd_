@@ -11,6 +11,7 @@ public class GenreDto
 
 public class GenreSaveDto
 {
-    [Required, StringLength(50)]
+    [Required(ErrorMessage = "Tür adı zorunludur.")]
+    [StringLength(50, ErrorMessage  = "Tür adı en fazla 50 karakter olabilir.")]
     public string Name { get; set; } = null!;
 }

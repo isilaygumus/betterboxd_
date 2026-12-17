@@ -17,21 +17,23 @@ public class MovieDto
 // POST ve PUT isteklerinde gönderilen alanlar
 public class MovieSaveDto
 {
-    [Required, StringLength(150)]
+    [Required(ErrorMessage = "Film adı zorunludur.")]
+    [StringLength(150, ErrorMessage = "Film adı en fazla 150 karakter olabilir.")]
     public string Title { get; set; } = null!;
 
-    [Required, StringLength(100)]
+    [Required(ErrorMessage = "Yönetmen zorunludur.")]
+    [StringLength(100, ErrorMessage = "Yönetmen adı en fazla 100 karakter olabilir.")]
     public string Director { get; set; } = null!;
 
-    [Range(1888, 2100)]
+    [Range(1888, 2100, ErrorMessage = "Yıl 1888 ile 2100 arasında olmalı.")]
     public int Year { get; set; }
 
-    [Range(0.0, 5.0)]
+    [Range(0.0, 5.0, ErrorMessage = "Puan 0 ile 5 arasında olmalı.")]
     public decimal Rating { get; set; }
 
-    [StringLength(300)]
+    [StringLength(300, ErrorMessage = "Afiş adresi en fazla 300 karakter olabilir.")]
     public string? PosterUrl { get; set; }
 
-    [Range(1, int.MaxValue)]
+    [Range(1, int.MaxValue, ErrorMessage = "Geçerli bir tür seçin.")]
     public int GenreId { get; set; }
 }
