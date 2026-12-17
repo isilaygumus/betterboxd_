@@ -171,13 +171,28 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+
+// Hata yönetimi: API'ye JSON, sayfalara Türkçe hata sayfası
+app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments("/api"), api =>
+    api.UseExceptionHandler(errorApp => errorApp.Run(async ctx =>
     {
-        app.UseExceptionHandler("/Error");
-        // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-        app.UseHsts();
-    }
+        ctx.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await ctx.Response.WriteAsJsonAsync(new
+        {
+            error = "Sunucuda beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin."
+        });
+    })));
+
+app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/api"), pages =>
+{
+    pages.UseExceptionHandler("/Error");
+    pages.UseStatusCodePagesWithReExecute("/Error", "?code={0}");
+});
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
 
 app.UseHttpsRedirection();
 
