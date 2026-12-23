@@ -48,7 +48,7 @@
             <span class="fs-6 ms-2">@Model.Movie.Rating.ToString("0.0") / 5</span>
                 @if (Model.Reviews.Any())
                 {
-                    <span class="fs-6 ms-2 text-secondary">(@Model.Reviews.Count yorum ortalaması)</span>
+                    <span class="fs-6 ms-2 text-secondary">(@Model.RatingCount kişinin puan ortalaması)</span>
                 }
         </div>
 
@@ -93,53 +93,35 @@
                             </button>
 
                             <div id="izlendiKart" class="acilir-kart izlendi-kart" hidden="@(!Model.WatchedCardOpen)">
-                                @if (Model.MyReview is not null)
-                                {
-                                    var mr = Model.MyReview;
-                                    var mrs = (int)Math.Floor(mr.Rating);
-                                    <div class="kart-baslik">İzledin</div>
-                                    <div class="puan-yildiz salt" aria-label="Puanın: @mr.Rating / 5">
+                                 @* Bir filme birden fazla yorum yazılabilir; puan tektir ve buradan değiştirilir *@
+                                <form method="post" asp-page-handler="AddReview" asp-route-id="@Model.Movie.Id">
+                                    <div class="kart-baslik">@(Model.IsWatched ? "İzledin" : "İzlendi olarak kaydet")</div>
+                                    <div asp-validation-summary="ModelOnly" class="kart-hata"></div>
+
+                                    <label class="kart-etiket">@(Model.MyReview is null ? "Puan" : "Puanın") <span>@(Model.MyReview is null ? "(isteğe bağlı)" : "(değiştirebilirsin)")</span></label>
+                                    <div class="puan-yildiz" id="puanYildiz" role="radiogroup" aria-label="Puan">
                                         @for (int i = 1; i <= 5; i++)
                                         {
-                                            <span class="yildiz @(i <= mrs ? "dolu" : i - 0.5m == mr.Rating ? "yarim" : "")">★</span>
+                                            <span class="yildiz" data-i="@i">★</span>
+
                                         }
-                                        <span class="puan-yazi">@mr.Rating.ToString("0.#")</span>
+                                <span class="puan-yazi" id="puanYazi"></span>
                                     </div>
-                                    @if (!string.IsNullOrWhiteSpace(mr.Comment))
-                                    {
-                                        <p class="kart-yorum">@mr.Comment</p>
-                                    }
-                                    <p class="kart-not">Değiştirmek için Yorumlar bölümünden kendi yorumunu sil.</p>
-                                }
-                                else
-                                {
-                                    <form method="post" asp-page-handler="AddReview" asp-route-id="@Model.Movie.Id">
-                                        <div class="kart-baslik">@(Model.IsWatched ? "İzledin" : "İzlendi olarak kaydet")</div>
-                                        <div asp-validation-summary="ModelOnly" class="kart-hata"></div>
+                            <input type="hidden" asp-for="Input.RatingHalves" id="puanInput" />
+                                                                <span asp-validation-for="Input.RatingHalves" class="kart-hata"></span>
 
-                                        <label class="kart-etiket">Puan <span>(isteğe bağlı)</span></label>
-                                        <div class="puan-yildiz" id="puanYildiz" role="radiogroup" aria-label="Puan">
-                                            @for (int i = 1; i <= 5; i++)
-                                            {
-                                                <span class="yildiz" data-i="@i">★</span>
-                                            }
-                                            <span class="puan-yazi" id="puanYazi"></span>
-                                        </div>
-                                        <input type="hidden" asp-for="Input.RatingHalves" id="puanInput" />
-                                        <span asp-validation-for="Input.RatingHalves" class="kart-hata"></span>
+                            <label asp-for="Input.Comment" class="kart-etiket">@(Model.MyReview is null ? "Yorum" : "Yeni yorum") <span>(isteğe bağlı, puanla birlikte)</span></label>
+                                                                <textarea asp-for="Input.Comment" id="commentBox" class="kart-metin" rows="4" maxlength="1000" placeholder="Yorumunu yaz…"></textarea>
+                                                                <div class="kart-sayac"><span asp-validation-for="Input.Comment" class="kart-hata"></span><span><span id="commentCount">0</span> / 1000</span></div>
 
-                                        <label asp-for="Input.Comment" class="kart-etiket">Yorum <span>(isteğe bağlı, puanla birlikte)</span></label>
-                                        <textarea asp-for="Input.Comment" id="commentBox" class="kart-metin" rows="4" maxlength="1000" placeholder="Yorumunu yaz…"></textarea>
-                                        <div class="kart-sayac"><span asp-validation-for="Input.Comment" class="kart-hata"></span><span><span id="commentCount">0</span> / 1000</span></div>
-
-                                        <button type="submit" class="kart-kaydet">Kaydet</button>
+                            <button type="submit" class="kart-kaydet">Kaydet</button>
+                            
+                        </form>
+                                                       @if (Model.IsWatched && Model.MyReview is null){
+                                                                <form method="post" asp-page-handler="UnmarkWatched" asp-route-id="@Model.Movie.Id">
+                                                                    <button type="submit" class="kart-ikincil">İzlendi işaretini kaldır</button>
                                     </form>
-                                    @if (Model.IsWatched)
-                                    {
-                                        <form method="post" asp-page-handler="UnmarkWatched" asp-route-id="@Model.Movie.Id">
-                                            <button type="submit" class="kart-ikincil">İzlendi işaretini kaldır</button>
-                                        </form>
-                                    }
+                                    
                                 }
                             </div>
                         </div>

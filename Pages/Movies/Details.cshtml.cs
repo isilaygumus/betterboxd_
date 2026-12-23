@@ -18,21 +18,26 @@ public class DetailsModel : PageModel
     private readonly ListService _lists;
     private readonly FavoriteService _favorites;
     private readonly WatchedService _watched;
+    private readonly ReviewService _reviewService;
 
     public DetailsModel(BetterboxdContext context, WatchlistService watchlist, ListService lists,
-        FavoriteService favorites, WatchedService watched)
+     FavoriteService favorites, WatchedService watched, ReviewService reviewService)
     {
         _context = context;
         _watchlist = watchlist;
         _lists = lists;
         _favorites = favorites;
         _watched = watched;
+        _reviewService = reviewService;
     }
 
     public Movie Movie { get; set; } = null!;
     public List<Movie> RelatedMovies { get; set; } = new();
     public List<Review> Reviews { get; set; } = new();
+    // Kendi yorumlarımdan biri; puanım hepsinde aynı. Hiç yorum/puan yoksa null.
     public Review? MyReview { get; set; }
+    // Filme puan veren kullanıcı sayısı (birden çok yorum yazan bir kez sayılır)
+    public int RatingCount { get; set; }
 
     public bool InWatchlist { get; set; }
     public List<ListSummaryDto> MyLists { get; set; } = new ();
@@ -75,6 +80,9 @@ public class DetailsModel : PageModel
     public async Task<IActionResult> OnGetAsync(int id)
     {
         if (!await LoadAsync(id)) return NotFound();
+        // Kartta kullanıcının şimdiki puanı seçili gelsin
+         if (MyReview is not null) Input.RatingHalves = (int)(MyReview.Rating * 2);
+
         return Page();
     }
 
@@ -85,14 +93,16 @@ public class DetailsModel : PageModel
 
         if (!await _context.Movies.AnyAsync(m => m.Id == id)) return NotFound();
 
-        if (await _context.Reviews.AnyAsync(r => r.MovieId == id && r.UserId == userId))
-            ModelState.AddModelError(string.Empty,
-                "Bu film için zaten yorum yazdınız. Yenisini yazmak için önce mevcut yorumunuzu silin.");
-
         var comment = string.IsNullOrWhiteSpace(Input.Comment) ? null : Input.Comment.Trim();
+        // Daha önce puan verildiyse ve yeni puan seçilmediyse eski puan geçerli kalır
+        var oldRating = await _context.Reviews
+                    .Where(r => r.MovieId == id && r.UserId == userId)
+                    .Select(r => (decimal?)r.Rating)
+                    .FirstOrDefaultAsync();
+        var rating = Input.RatingHalves / 2m ?? oldRating;
 
         // Yorumlar puanla kaydedilir (mobil uygulama ve API puanı zorunlu bekliyor)
-        if (comment is not null && Input.RatingHalves is null)
+        if (comment is not null && rating is null)
             ModelState.AddModelError("Input.RatingHalves", "Yorum yazmak için bir puan da seç.");
 
         if (!ModelState.IsValid)
@@ -105,22 +115,13 @@ public class DetailsModel : PageModel
         // Puan ya da yorum verilsin verilmesin film izlendi sayılır
         await _watched.MarkAsync(userId, id);
 
-        if (Input.RatingHalves is null)
+        if (rating is null)
         {
             Message = "Film izlendi olarak kaydedildi.";
             return RedirectToPage(new { id });
         }
 
-        _context.Reviews.Add(new Review
-        {
-            MovieId = id,
-            UserId = userId,
-            Rating = Input.RatingHalves.Value / 2m,
-            Comment = comment,
-            CreatedAt = DateTime.UtcNow
-        });
-        await _context.SaveChangesAsync();
-        await RatingHelper.UpdateMovieRatingAsync(_context, id);
+        await _reviewService.AddAsync(userId, id, rating.Value, comment);
 
         Message = comment is null ? "Puanın kaydedildi." : "Yorumun eklendi.";
         return RedirectToPage(new { id });
@@ -345,6 +346,8 @@ public class DetailsModel : PageModel
             .Include(r => r.User)
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync();
+        RatingCount = Reviews.Select(r => r.UserId).Distinct().Count();
+
 
         var userId = CurrentUserId;
         if (userId is not null)

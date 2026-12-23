@@ -5,7 +5,7 @@ namespace betterboxd_web.Helpers;
 
 public static class RatingHelper
 {
-    // Bir filmin puanını yorumların ortalamasına çeker.
+    // Çok yorum yazan kullanıcı da bir kez sayılır (bütün yorumlarında puanı aynıdır).
     // Yorum yoksa (ör. son yorum silindiyse) temel puana (TMDB ya da admin puanı) döner.
     // Yorum ekledikten/sildikten ve SaveChanges'tan SONRA çağrılır.
     public static async Task UpdateMovieRatingAsync(BetterboxdContext context, int movieId)
@@ -15,7 +15,8 @@ public static class RatingHelper
 
         var ratings = await context.Reviews
             .Where(r => r.MovieId == movieId)
-            .Select(r => r.Rating)
+            .GroupBy(r => r.UserId)
+            .Select(g=> g.Max(r=>r.Rating))
             .ToListAsync();
 
         movie.Rating = ratings.Count == 0

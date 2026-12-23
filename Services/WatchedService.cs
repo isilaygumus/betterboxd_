@@ -58,7 +58,10 @@ public class WatchedService
             .Select(r => new { r.MovieId, Date = r.CreatedAt, r.Rating })
             .ToListAsync();
 
-        var ratings = reviewed.ToDictionary(r => r.MovieId, r => r.Rating);
+        // Bir filme birden fazla yorum olabilir; kullanıcının puanı hepsinde aynıdır
+        var ratings = reviewed
+                    .GroupBy(r => r.MovieId)
+                    .ToDictionary(g => g.Key, g => g.First().Rating);
         var dates = marked.Select(m => (m.MovieId, m.Date))
             .Concat(reviewed.Select(r => (r.MovieId, r.Date)))
             .GroupBy(x => x.MovieId)
