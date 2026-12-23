@@ -7,6 +7,7 @@ using betterboxd_web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using betterboxd_web.Services;
 
 namespace betterboxd_web.Controllers
 {
@@ -15,7 +16,13 @@ namespace betterboxd_web.Controllers
     public class ReviewsController : ControllerBase
     {
         private readonly BetterboxdContext _context;
-        public ReviewsController(BetterboxdContext context) => _context = context;
+        private readonly ReviewService _reviews;
+
+        public ReviewsController(BetterboxdContext context, ReviewService reviews)
+        {
+            _context = context;
+            _reviews = reviews;
+        }
 
         private static readonly Expression<Func<Review, ReviewDtos>> ToDto = r => new ReviewDtos
         {
@@ -48,7 +55,7 @@ namespace betterboxd_web.Controllers
             return review is null ? NotFound() : review;
         }
 
-        //POST 
+        //POST: yeni yorum ekler; yorum boşsa yalnızca puanı kaydeder ya da günceller 
         [Authorize(Policy = "ApiUser")]
         [HttpPost]
         public async Task<IActionResult> Create(ReviewCreateDto dto)
@@ -58,13 +65,7 @@ namespace betterboxd_web.Controllers
             if (!await _context.Movies.AnyAsync(m => m.Id == dto.MovieId))
                 return BadRequest(new { error = "Film bulunamadı." });
 
-            if (await _context.Reviews.AnyAsync(r => r.MovieId == dto.MovieId && r.UserId == UserId))
-                return Conflict(new { error = "Bu filme zaten yorum yaptınız. Mevcut yorumunuzu düzenleyebilirsiniz." });
-
-            var review = new Review { MovieId = dto.MovieId, UserId = UserId, Rating = dto.Rating, Comment = dto.Comment?.Trim() };
-            _context.Reviews.Add(review);
-            await _context.SaveChangesAsync();
-            await RatingHelper.UpdateMovieRatingAsync(_context, dto.MovieId);
+            var review = await _reviews.AddAsync(UserId, dto.MovieId, dto.Rating, dto.Comment);
 
             return CreatedAtAction(nameof(GetById), new { id = review.Id }, null);
         }
@@ -82,10 +83,7 @@ namespace betterboxd_web.Controllers
             if (review is null) return NotFound();
             if (review.UserId != UserId) return OnlyOwner();
 
-            review.Rating = dto.Rating;
-            review.Comment = dto.Comment?.Trim();
-            await _context.SaveChangesAsync();
-            await RatingHelper.UpdateMovieRatingAsync(_context, review.MovieId);
+            await _reviews.UpdateAsync(review, dto.Rating, dto.Comment);
             return NoContent();
 
         }

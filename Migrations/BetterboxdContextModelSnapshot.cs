@@ -401,8 +401,7 @@ namespace betterboxd_web.Migrations
 
                     b.HasIndex("MovieId");
 
-                    b.HasIndex("UserId", "MovieId")
-                        .IsUnique();
+                    b.HasIndex("UserId", "MovieId");
 
                     b.ToTable("Reviews");
                 });

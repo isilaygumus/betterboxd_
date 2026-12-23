@@ -1,7 +1,9 @@
 using betterboxd_web.Models;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using static System.Net.WebRequestMethods;
 
 namespace betterboxd_web.Data;
 
@@ -55,10 +57,10 @@ public class BetterboxdContext : IdentityDbContext<IdentityUser>
             e.HasOne(w => w.User).WithMany().HasForeignKey(w => w.UserId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(w => w.Movie).WithMany().HasForeignKey(w => w.MovieId).OnDelete(DeleteBehavior.Cascade);
         });
-
+        // Bir kullanıcı aynı filme birden fazla yorum yazabilir(indeks benzersiz değil)
         modelBuilder.Entity<Review>(e =>
         {
-            e.HasIndex(r => new { r.UserId, r.MovieId }).IsUnique();
+            e.HasIndex(r => new { r.UserId, r.MovieId });
             e.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(r => r.Movie).WithMany().HasForeignKey(r => r.MovieId).OnDelete(DeleteBehavior.Cascade);
         });
