@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Betterboxd</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/logo.svg" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/betterboxd_web.styles.css" asp-append-version="true" />
@@ -30,7 +31,9 @@
                         data-bs-target="#solMenu" aria-controls="solMenu" aria-label="Menüyü aç">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
                 </button>
-                <a class="navbar-brand fw-bold" asp-area="" asp-page="/Index">betterboxd</a>
+                <a class="navbar-brand fw-bold d-inline-flex align-items-center gap-2" asp-area="" asp-page="/Index">
+                    <img src="~/images/logo.svg" alt="" width="30" height="30" />betterboxd
+                </a>
 
                 @* Sayfa isterse üst çubuğa kendi içeriğini koyabilir (ör. ana sayfadaki arama kutusu) *@
                 @await RenderSectionAsync("UstArama", required: false)
@@ -81,9 +84,16 @@
     </div>
 
 
-    <footer class="border-top footer text-muted">
+    <footer class="border-top footer">
         <div class="container">
-            &copy; 2026 - betterboxd_web - <a asp-area="" asp-page="/Privacy">Privacy</a>
+            <div>&copy; 2026 - Betterboxd - <a asp-area="" asp-page="/Privacy">Privacy</a></div>
+            @* TMDB kullanım şartı: logo ve bu İngilizce cümle aynen görünmeli *@
+            <div class="tmdb-notu">
+                <a href="https://www.themoviedb.org" target="_blank" rel="noopener">
+                    <img src="~/images/tmdb.svg" alt="TMDB" height="14" onerror="this.replaceWith('TMDB')" />
+                </a>
+                <span>Film bilgileri ve afişler TMDB'den alınmıştır. This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+            </div>
         </div>
     </footer>
    

@@ -40,11 +40,20 @@ button.accept-policy {
 }
 
 .footer {
-  position: absolute;
-  bottom: 0;
   width: 100%;
-  white-space: nowrap;
-  line-height: 60px;
+  margin-top: 2rem;
+  padding: 1rem 0;
+  font-size: .8rem;
+  color: #9ab;
+}
+
+/* TMDB kaynak notu */
+.tmdb-notu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .4rem;
 }
 
 /* Sol menü. Linkler asp-page ile üretildiği için scoped CSS'in

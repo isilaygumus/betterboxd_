@@ -83,8 +83,8 @@ public class AdminUsersController : ControllerBase
             await _userManager.RemoveFromRoleAsync(user, "Admin");
         }
 
-        if (!await _userManager.IsInRoleAsync(user, "Admin"))
-            await _userManager.AddToRoleAsync(user, "Admin");
+        if (!await _userManager.IsInRoleAsync(user, "User"))
+            await _userManager.AddToRoleAsync(user, "User");
         
         return NoContent();
     }
