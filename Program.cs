@@ -32,6 +32,7 @@ builder.Services.AddScoped<WatchedService>();
 builder.Services.AddScoped<ListService>();
 builder.Services.AddScoped<CuratedListService>();
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<PhotoService>();
 builder.Services.AddScoped<ReviewService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>

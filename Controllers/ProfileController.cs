@@ -24,10 +24,11 @@ public class ProfileController : ControllerBase
     private readonly WatchedService _watched;
     private readonly UserManager<IdentityUser> _userManager;
     private readonly AccountService _account;
+    private readonly PhotoService _photos;
 
     public ProfileController(BetterboxdContext context, ListService lists,
         FavoriteService favorites, WatchedService watched,
-        UserManager<IdentityUser> userManager, AccountService account)
+        UserManager<IdentityUser> userManager, AccountService account, PhotoService photos)
     {
         _context = context;
         _lists = lists;
@@ -35,6 +36,7 @@ public class ProfileController : ControllerBase
         _watched = watched;
         _userManager = userManager;
         _account = account;
+        _photos = photos;
     }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -72,6 +74,7 @@ public class ProfileController : ControllerBase
         {
             UserName = user?.UserName ?? User.Identity?.Name ?? "",
             Email = user?.Email ?? User.FindFirstValue(ClaimTypes.Email),
+            PhotoUrl = await _photos.GetUrlAsync(userId),
             WatchedCount = watched.Count,
             CommentCount = await comments.CountAsync(),
             ListCount = await _context.Lists.CountAsync(l => l.UserId == userId),
@@ -118,6 +121,23 @@ public class ProfileController : ControllerBase
         var result = await _account.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
         if (!result.Succeeded) return BadRequest(Errors(result));
 
+        return NoContent();
+    }
+
+    //POST api/profile/photo
+    [HttpPost("photo")]
+    public async Task<IActionResult> UploadPhoto(IFormFile? photo)
+    {
+        var error = await _photos.SaveAsync(UserId, photo);
+        if (error is not null) return BadRequest(new { error });
+        return Ok(new { photoUrl = await _photos.GetUrlAsync(UserId) });
+    }
+
+    //DELETE api/profile/photo
+    [HttpDelete("photo")]
+    public async Task<IActionResult> DeletePhoto()
+    {
+        await _photos.DeleteAsync(UserId);
         return NoContent();
     }
 

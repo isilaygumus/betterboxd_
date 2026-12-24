@@ -21,6 +21,7 @@ public class BetterboxdContext : IdentityDbContext<IdentityUser>
     public DbSet<WatchedMovie> WatchedMovies { get; set; }
     public DbSet<MovieList> Lists { get; set; }
     public DbSet<ListMovie> ListMovies { get; set; }
+    public DbSet<UserPhoto> UserPhotos { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -64,6 +65,9 @@ public class BetterboxdContext : IdentityDbContext<IdentityUser>
             e.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(r => r.Movie).WithMany().HasForeignKey(r => r.MovieId).OnDelete(DeleteBehavior.Cascade);
         });
+
+        modelBuilder.Entity<UserPhoto>()
+            .HasOne(p => p.User).WithOne().HasForeignKey<UserPhoto>(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<MovieList>()
             .HasOne(l => l.User).WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);

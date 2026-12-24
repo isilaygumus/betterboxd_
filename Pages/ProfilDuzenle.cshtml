@@ -15,6 +15,38 @@
 
 <div class="container text-light mt-4 profil-duzenle">
     <h1 class="h4 mb-4">Profili düzenle</h1>
+    @* Profil fotoğrafı: seçilince önizleme gösterilir, Kaydet'e basınca yüklenir *@
+    <div class="card bg-custom-card border-0 shadow-lg mb-4">
+        <div class="card-body p-4">
+            <h2 class="h6 text-uppercase text-custom-label fw-bold mb-3">Profil fotoğrafı</h2>
+            @foreach (var h in Hatalar("Foto"))
+            {
+                <div class="alert alert-danger py-2 small">@h</div>
+            }
+            <div class="d-flex flex-wrap align-items-center gap-4">
+                <div>
+                    <img id="fotoOnizleme" src="@Model.PhotoUrl" alt="Profil fotoğrafı" class="rounded-circle"
+                         style="width:96px; height:96px; object-fit:cover;" hidden="@(Model.PhotoUrl is null)">
+                    <div id="fotoHarf" class="rounded-circle bg-secondary @(Model.PhotoUrl is null ? "d-flex" : "d-none") align-items-center justify-content-center"
+                         style="width:96px; height:96px;"><span class="fs-1 text-white">@Model.Initial</span></div>
+                </div>
+                <div class="flex-grow-1" style="min-width:220px;">
+                    <form method="post" asp-page-handler="Foto" enctype="multipart/form-data">
+                        <label for="foto" class="form-label text-custom-label small">Fotoğraf seç (JPG, PNG veya WebP; en fazla 5 MB)</label>
+                        <input type="file" id="foto" name="foto" class="form-control mb-2" accept="image/jpeg,image/png,image/webp" required />
+                        <button type="submit" class="btn btn-custom-submit px-4">Fotoğrafı kaydet</button>
+                    </form>
+                    @if (Model.PhotoUrl is not null)
+                    {
+                        <form method="post" asp-page-handler="FotoSil" class="mt-2"
+                              onsubmit="return confirm('Profil fotoğrafın kaldırılsın mı?');">
+                            <button type="submit" class="btn btn-outline-light btn-sm">Fotoğrafı kaldır</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div class="row g-4">
         <div class="col-12 col-lg-6">
@@ -75,7 +107,6 @@
                             <input asp-for="Sifre.Confirm" class="form-control input-custom" autocomplete="new-password" />
                             <span asp-validation-for="Sifre.Confirm" class="text-danger small"></span>
                         </div>
-
                         <button type="submit" class="btn btn-custom-submit w-100 py-2">Şifreyi değiştir</button>
                     </form>
                 </div>
@@ -83,3 +114,16 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.getElementById('foto').addEventListener('change', e => {
+            const dosya = e.target.files[0];
+            if (!dosya) return;
+            const img = document.getElementById('fotoOnizleme');
+            img.src = URL.createObjectURL(dosya);
+            img.hidden = false;
+            document.getElementById('fotoHarf').className = 'd-none';
+        });
+    </script>
+}

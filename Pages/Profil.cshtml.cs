@@ -23,10 +23,11 @@ namespace betterboxd_web.Pages
         private readonly WatchlistService _watchlist;
         private readonly FavoriteService _favorites;
         private readonly WatchedService _watched;
+        private readonly PhotoService _photos;
 
         public ProfilModel(SignInManager<IdentityUser> signInManager, UserManager<IdentityUser> userManager,
             BetterboxdContext context, ListService lists, WatchlistService watchlist, FavoriteService favorites,
-            WatchedService watched)
+            WatchedService watched, PhotoService photos)
         {
             _signInManager = signInManager;
             _userManager = userManager;
@@ -35,6 +36,7 @@ namespace betterboxd_web.Pages
             _watchlist = watchlist;
             _favorites = favorites;
             _watched = watched;
+            _photos = photos;
         }
 
         // Favori filmler: en fazla 4, profilin en üstünde tek satır
@@ -42,6 +44,7 @@ namespace betterboxd_web.Pages
 
         public string Username { get; set; } = string.Empty;
         public string? Email { get; set; }
+        public string? PhotoUrl { get; set; }
 
         // Son izlenenler: "İzlendi" ile işaretlenen ya da yorum yazılan filmler, en son izlenen başta
         public int WatchedCount { get; set; }
@@ -71,6 +74,7 @@ namespace betterboxd_web.Pages
 
             Username = user.UserName ?? string.Empty;
             Email = user.Email;
+            PhotoUrl = await _photos.GetUrlAsync(user.Id);
 
             var reviews = _context.Reviews.Where(r => r.UserId == user.Id);
             Favorites = await _favorites.GetAsync(user.Id);

@@ -406,6 +406,28 @@ namespace betterboxd_web.Migrations
                     b.ToTable("Reviews");
                 });
 
+            modelBuilder.Entity("betterboxd_web.Models.UserPhoto", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserPhotos");
+                });
+
             modelBuilder.Entity("betterboxd_web.Models.WatchedMovie", b =>
                 {
                     b.Property<int>("Id")
@@ -588,6 +610,17 @@ namespace betterboxd_web.Migrations
                         .IsRequired();
 
                     b.Navigation("Movie");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("betterboxd_web.Models.UserPhoto", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithOne()
+                        .HasForeignKey("betterboxd_web.Models.UserPhoto", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });

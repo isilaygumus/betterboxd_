@@ -12,14 +12,19 @@ namespace betterboxd_web.Pages
         private readonly UserManager<IdentityUser> _userManager;
         private readonly SignInManager<IdentityUser> _signInManager;
         private readonly AccountService _account;
+        private readonly PhotoService _photos;
 
         public ProfilDuzenleModel(UserManager<IdentityUser> userManager,
-            SignInManager<IdentityUser> signInManager, AccountService account)
+            SignInManager<IdentityUser> signInManager, AccountService account, PhotoService photos)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _account = account;
+            _photos = photos;
         }
+
+        public string? PhotoUrl { get; set; }
+        public string Initial { get; set; } = "?";
 
         [BindProperty]
         public HesapInput Hesap { get; set; } = new();
@@ -76,14 +81,51 @@ namespace betterboxd_web.Pages
             var user = await _userManager.GetUserAsync(User);
             if (user is null) return RedirectToPage("/Account/Login");
 
+            await LoadPhotoAsync(user);
             Hesap = new HesapInput { UserName = user.UserName ?? "", Email = user.Email ?? "" };
             return Page();
+        }
+
+        private async Task LoadPhotoAsync(IdentityUser user)
+        {
+            PhotoUrl = await _photos.GetUrlAsync(user.Id);
+            Initial = string.IsNullOrEmpty(user.UserName) ? "?" : user.UserName[..1].ToUpper();
+        }
+
+        public async Task<IActionResult> OnPostFotoAsync(IFormFile? foto)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user is null) return RedirectToPage("/Account/Login");
+
+            var error = await _photos.SaveAsync(user.Id, foto);
+            if (error is not null)
+            {
+                ModelState.Clear();
+                ModelState.AddModelError("Foto", error);
+                await LoadPhotoAsync(user);
+                Hesap = new HesapInput { UserName = user.UserName ?? "", Email = user.Email ?? "" };
+                return Page();
+            }
+
+            HesapMessage = "Profil fotoğrafın güncellendi.";
+            return RedirectToPage("/Profil");
+        }
+
+        public async Task<IActionResult> OnPostFotoSilAysnc()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user is null) return RedirectToPage("/Account/Login");
+
+            await _photos.DeleteAsync(user.Id);
+            HesapMessage = "Profil fotoğrafın kaldırıldı.";
+            return RedirectToPage("/Profil");
         }
 
         public async Task<IActionResult> OnPostHesapAsync()
         {
             var user = await _userManager.GetUserAsync(User);
             if (user is null) return RedirectToPage("/Account/Login");
+            await LoadPhotoAsync(user);
 
             if (!SadeceDogrula(Hesap, nameof(Hesap))) return Page();
 
@@ -105,12 +147,13 @@ namespace betterboxd_web.Pages
             var user = await _userManager.GetUserAsync(User);
             if (user is null) return RedirectToPage("/Account/Login");
 
+            await LoadPhotoAsync(user);
             Hesap = new HesapInput { UserName = user.UserName ?? "", Email = user.Email ?? "" };
             if (!SadeceDogrula(Sifre, nameof(Sifre))) return Page();
 
             var result = await _account.ChangePasswordAsync(user, Sifre.Current, Sifre.New);
             if (!result.Succeeded)
-            {
+            {   
                 foreach (var e in result.Errors)
                     ModelState.AddModelError("Sifre", e.Description);
                 return Page();

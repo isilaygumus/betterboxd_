@@ -17,9 +17,17 @@
     <div class="row align-items-center pb-4 mb-5 border-bottom border-secondary">
 
         <div class="col-md-2 text-center mb-3 mb-md-0">
-            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mx-auto" style="width: 100px; height: 100px;">
-                <span class="fs-1 text-white">@(string.IsNullOrEmpty(Model.Username) ? "?" : Model.Username[..1].ToUpper())</span>
-            </div>
+            @if (Model.PhotoUrl is not null)
+            {
+                <img src="@Model.PhotoUrl" alt="Profil fotoğrafı" class="rounded-circle d-block mx-auto"
+                     style="width: 100px; height: 100px; object-fit: cover;">
+            }
+            else
+            {
+                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mx-auto" style="width: 100px; height: 100px;">
+                    <span class="fs-1 text-white">@(string.IsNullOrEmpty(Model.Username) ? "?" : Model.Username[..1].ToUpper())</span>
+                </div>
+            }
         </div>
 
         <div class="col-md-6">

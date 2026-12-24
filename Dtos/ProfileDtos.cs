@@ -5,6 +5,7 @@ public class ProfileDto
 {
     public string UserName { get; set; } = "";
     public string? Email { get; set; }
+    public string? PhotoUrl { get; set; }
     public int WatchedCount { get; set; }
     public int CommentCount { get; set; }
     public int ListCount { get; set; }
