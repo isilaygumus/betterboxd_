@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Betterboxd</title>
-    <link rel="icon" type="image/svg+xml" href="~/images/logo.png" />
+    <link rel="icon" type="image/png" href="~/images/logo.png" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/betterboxd_web.styles.css" asp-append-version="true" />
@@ -64,7 +64,6 @@
                     <div class="offcanvas-body">
                         <ul class="sol-menu nav flex-column">
                             <li class="nav-item"><a class="nav-link @(aktifSayfa == "/Index" ? "aktif" : "")" asp-area="" asp-page="/Index">Home</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Index">Films</a></li>
                             <li class="nav-item"><a class="nav-link @(listsSayfasi ? "aktif" : "")" asp-area="" asp-page="/Lists/Index">Lists</a></li>
                             <li class="nav-item"><a class="nav-link @(profilSayfasi ? "aktif" : "")" asp-area="" asp-page="/Profil">Profil</a></li>
                             @if (User.IsInRole("Admin"))
