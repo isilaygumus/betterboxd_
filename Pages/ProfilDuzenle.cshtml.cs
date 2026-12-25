@@ -111,7 +111,7 @@ namespace betterboxd_web.Pages
             return RedirectToPage("/Profil");
         }
 
-        public async Task<IActionResult> OnPostFotoSilAysnc()
+        public async Task<IActionResult> OnPostFotoSilAsync()
         {
             var user = await _userManager.GetUserAsync(User);
             if (user is null) return RedirectToPage("/Account/Login");
